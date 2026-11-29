@@ -52,7 +52,7 @@ export async function onRequestGet({ env, params }) {
     const location = String(job.location || '');
     const description = hideEmails(job.description || '');
     const pageUrl =
-      'https://homeoffice-teilzeit-portal.pages.dev/stellenangebot/' +
+      'https://homeoffice-teilzeit.pages.dev/stellenangebot/' +
       job.id;
 
     const created = String(job.created_at || '');
@@ -80,7 +80,7 @@ export async function onRequestGet({ env, params }) {
       hiringOrganization: {
         '@type': 'Organization',
         name: 'Lina Soung',
-        sameAs: 'https://homeoffice-teilzeit-portal.pages.dev/'
+        sameAs: 'https://homeoffice-teilzeit.pages.dev/'
       },
       directApply: true,
       url: pageUrl
