@@ -44,7 +44,7 @@ export async function onRequestPost({request,env}) {
       !category || category.length > 100 ||
       location.length < 2 || location.length > 100 ||
       description.length < 20 || description.length > 5000 ||
-      !/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(email) ||
+      !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) ||
       email.length > 254
     ) {
       return json({
