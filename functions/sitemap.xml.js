@@ -10,6 +10,7 @@ export async function onRequestGet({ env }) {
     ).all();
 
     const urls = [
+      ...['online-angebotsbetreuung', 'verkaufsbetreuung-flexibel'].map(slug => `<url><loc>${baseUrl}/stellenangebot/${slug}</loc><lastmod>2026-12-03</lastmod></url>`),
       `<url>
         <loc>${baseUrl}/</loc>
       </url>`,
