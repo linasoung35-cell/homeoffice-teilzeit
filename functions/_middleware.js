@@ -40,3 +40,4 @@ export async function onRequest(context) {
   headers.set('cache-control', 'public, max-age=60');
   return new Response(html, {status: response.status, statusText: response.statusText, headers});
 }
+// Deployment trigger: ensure the latest per-listing visitor counter middleware is published.
