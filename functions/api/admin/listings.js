@@ -6,8 +6,9 @@ export async function onRequestGet({request,env}) {
   }
 
   try {
+    await env.DB.prepare("CREATE TABLE IF NOT EXISTS job_page_views (page_key TEXT PRIMARY KEY, views INTEGER NOT NULL DEFAULT 0)").run();
     const {results=[]} = await env.DB.prepare(
-      "SELECT * FROM listings WHERE status IN ('pending','approved') ORDER BY created_at ASC"
+      "SELECT l.*,COALESCE(v.views,CASE WHEN l.is_primary=1 THEN (SELECT views FROM job_page_views WHERE page_key='primary') ELSE 0 END) AS views FROM listings l LEFT JOIN job_page_views v ON v.page_key='job:' || l.id WHERE l.status IN ('pending','approved') ORDER BY l.created_at ASC"
     ).all();
 
     return json({items:results});
