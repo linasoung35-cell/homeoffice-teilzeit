@@ -36,13 +36,20 @@ export async function onRequestGet({ env, params }) {
   }
 
   try {
-    const job = await env.DB.prepare(
-      `SELECT id, title, category, location, description,
-              created_at
-       FROM listings
-       WHERE id = ? AND status = 'approved'
-       LIMIT 1`
-    ).bind(id).first();
+    let job;
+    try {
+      job = await env.DB.prepare(
+        `SELECT id, title, category, location, description,
+                created_at, updated_at
+         FROM listings WHERE id = ? AND status = 'approved' LIMIT 1`
+      ).bind(id).first();
+    } catch (columnError) {
+      job = await env.DB.prepare(
+        `SELECT id, title, category, location, description,
+                created_at
+         FROM listings WHERE id = ? AND status = 'approved' LIMIT 1`
+      ).bind(id).first();
+    }
 
     if (!job) {
       return response('<h1>Stellenanzeige nicht gefunden</h1>', 404);
@@ -70,12 +77,17 @@ export async function onRequestGet({ env, params }) {
         [title, location, description].join(' ')
       );
 
+    const updatedRaw = String(job.updated_at || '');
+    const updatedParsed = updatedRaw ? new Date(updatedRaw.includes('T') ? updatedRaw : updatedRaw.replace(' ', 'T') + 'Z') : null;
+    const dateModified = updatedParsed && !Number.isNaN(updatedParsed.getTime()) ? updatedParsed.toISOString().slice(0, 10) : null;
+
     const jobPosting = {
       '@context': 'https://schema.org',
       '@type': 'JobPosting',
       title,
       description,
       datePosted,
+      ...(dateModified ? { dateModified } : {}),
       employmentType: 'PART_TIME',
       hiringOrganization: {
         '@type': 'Organization',
@@ -170,7 +182,7 @@ export async function onRequestGet({ env, params }) {
   <article class="job-card">
     <p><strong>Aktuelles Stellenangebot</strong></p>
     <h1>${esc(title)}</h1>
-    <p><strong>${esc(job.category)}</strong> · ${esc(location)}</p><p class="job-view-counter">Aufrufe: <strong id="jobViewCount">…</strong></p>
+    <p><strong>${esc(job.category)}</strong> · ${esc(location)}</p>${dateModified ? `<p class="last-updated">Zuletzt aktualisiert am ${esc(new Date(dateModified + 'T00:00:00Z').toLocaleDateString('de-DE'))}</p>` : ''}<p class="job-view-counter">Aufrufe: <strong id="jobViewCount">…</strong></p>
     <div class="description">${esc(description).replace(/\r?\n/g, '<br>')}</div>
 
     <form class="contact-form" id="application-form">
