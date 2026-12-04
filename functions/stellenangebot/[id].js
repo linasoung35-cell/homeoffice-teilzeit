@@ -170,7 +170,7 @@ export async function onRequestGet({ env, params }) {
   <article class="job-card">
     <p><strong>Aktuelles Stellenangebot</strong></p>
     <h1>${esc(title)}</h1>
-    <p><strong>${esc(job.category)}</strong> · ${esc(location)}</p>
+    <p><strong>${esc(job.category)}</strong> · ${esc(location)}</p><p class="job-view-counter">Aufrufe: <strong id="jobViewCount">…</strong></p>
     <div class="description">${esc(description).replace(/\r?\n/g, '<br>')}</div>
 
     <form class="contact-form" id="application-form">
@@ -228,7 +228,7 @@ document.getElementById('application-form').addEventListener('submit', async eve
   }
 });
 </script>
-</body>
+<script>(async()=>{const el=document.getElementById('jobViewCount');try{const r=await fetch('/api/visitor-count?jobId=${job.id}',{cache:'no-store'});if(!r.ok)throw 0;const d=await r.json();el.textContent=Number(d.count).toLocaleString('de-DE')}catch(e){el.textContent='–'}})();</script></body>
 </html>`;
 
     return response(html);
