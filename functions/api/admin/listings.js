@@ -1,17 +1,90 @@
 import {json, validSession} from '../_shared.js';
 
+const FIXED_SLUG = 'online-angebotsbetreuung';
+const FIXED_TITLE = 'Mitarbeiter/in (m/w/d) für Online-Angebotsbetreuung – 100 % Homeoffice';
+const FIXED_DESCRIPTION = `Kurzbeschreibung
+Wir suchen zuverlässige Unterstützung für die Betreuung unserer Online-Angebote und die schriftliche Kundenkommunikation. Der Schwerpunkt liegt auf Kundenanfragen, Interessentenbetreuung und der Unterstützung bei der Kauf- und Bestellabwicklung.
+
+Aufgaben
+- Schriftliche Beantwortung eingehender Kundenanfragen
+- Betreuung von Interessenten bei Produktfragen
+- Unterstützung bei Kauf- und Bestellabwicklung
+- Pflege und Aktualisierung von Online-Angeboten
+- Weitergabe bereitgestellter Produktinformationen
+
+Das bieten wir
+- 100 % Homeoffice – deutschlandweit
+- Flexible Zeiteinteilung, besonders nachmittags und abends
+- Gut neben einem Hauptberuf ausübbar
+- Keine Mindeststunden und kein Mindestverkauf
+- Keine Investitionskosten, Gebühren oder Startkapital
+- Ein Smartphone mit Internetzugang reicht aus
+- Keine Telefonate und keine Kaltakquise; Kommunikation schriftlich
+- Produktinformationen, Bilder und Vorlagen werden gestellt
+- Versand, Lagerhaltung und Logistik übernehmen wir
+
+Vergütung
+1.500 € monatliches Pauschalhonorar plus 10 % Provision für jeden erfolgreich vermittelten Verkauf.
+
+Hinweis
+Das Pauschalhonorar und die Provision verstehen sich vor persönlichen Steuern und Abgaben. Die konkrete selbstständige Zusammenarbeit wird vertraglich geregelt.`;
+
+async function ensureFixedListing(env) {
+  await env.DB.prepare(`CREATE TABLE IF NOT EXISTS fixed_job_pages (
+    slug TEXT PRIMARY KEY,
+    title TEXT NOT NULL,
+    category TEXT NOT NULL,
+    location TEXT NOT NULL,
+    description TEXT NOT NULL,
+    email TEXT NOT NULL,
+    updated_at TEXT NOT NULL DEFAULT (datetime('now'))
+  )`).run();
+
+  await env.DB.prepare(`INSERT OR IGNORE INTO fixed_job_pages
+    (slug,title,category,location,description,email)
+    VALUES (?,?,?,?,?,?)`).bind(
+      FIXED_SLUG,
+      FIXED_TITLE,
+      'Stellenangebot',
+      'Deutschlandweit',
+      FIXED_DESCRIPTION,
+      'lina.soung35@gmail.com'
+    ).run();
+}
+
 export async function onRequestGet({request,env}) {
   if (!await validSession(request,env.SESSION_SECRET)) {
     return json({error:'Nicht angemeldet'},401);
   }
 
   try {
+    await ensureFixedListing(env);
     await env.DB.prepare("CREATE TABLE IF NOT EXISTS job_page_views (page_key TEXT PRIMARY KEY, views INTEGER NOT NULL DEFAULT 0)").run();
+
     const {results=[]} = await env.DB.prepare(
       "SELECT l.*,COALESCE(v.views,CASE WHEN l.is_primary=1 THEN (SELECT views FROM job_page_views WHERE page_key='primary') ELSE 0 END) AS views FROM listings l LEFT JOIN job_page_views v ON v.page_key='job:' || l.id WHERE l.status IN ('pending','approved') ORDER BY l.created_at ASC"
     ).all();
 
-    return json({items:results});
+    const fixed = await env.DB.prepare(
+      "SELECT slug,title,category,location,description,email FROM fixed_job_pages WHERE slug=?"
+    ).bind(FIXED_SLUG).first();
+    const fixedViews = await env.DB.prepare(
+      "SELECT views FROM job_page_views WHERE page_key=?"
+    ).bind(FIXED_SLUG).first();
+
+    const items = fixed ? [
+      ...results,
+      {
+        ...fixed,
+        id: 'fixed:' + FIXED_SLUG,
+        status: 'approved',
+        is_primary: 0,
+        is_fixed: 1,
+        views: fixedViews?.views || 0
+      }
+    ] : results;
+
+    return json({items});
   } catch(e) {
     return json({error:'Datenbankfehler'},503);
   }
