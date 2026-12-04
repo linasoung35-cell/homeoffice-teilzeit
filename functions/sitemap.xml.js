@@ -2,12 +2,16 @@ export async function onRequestGet({ env }) {
   const baseUrl = 'https://homeoffice-teilzeit.pages.dev';
 
   try {
-    const { results = [] } = await env.DB.prepare(
-      `SELECT id, created_at
-       FROM listings
-       WHERE status = 'approved'
-       ORDER BY created_at DESC`
-    ).all();
+    let results = [];
+    try {
+      ({ results = [] } = await env.DB.prepare(
+        `SELECT id, created_at, updated_at FROM listings WHERE status = 'approved' ORDER BY created_at DESC`
+      ).all());
+    } catch (columnError) {
+      ({ results = [] } = await env.DB.prepare(
+        `SELECT id, created_at FROM listings WHERE status = 'approved' ORDER BY created_at DESC`
+      ).all());
+    }
 
     const urls = [
       ...['online-angebotsbetreuung', 'verkaufsbetreuung-flexibel'].map(slug => `<url><loc>${baseUrl}/stellenangebot/${slug}</loc><lastmod>2026-12-03</lastmod></url>`),
@@ -21,7 +25,7 @@ export async function onRequestGet({ env }) {
         <loc>${baseUrl}/stellenangebot/online-verkauf-kundenbetreuung</loc>
       </url>`,
       ...results.map(job => {
-        const date = String(job.created_at || '').slice(0, 10);
+        const date = String(job.updated_at || job.created_at || '').slice(0, 10);
         const lastmod = /^\d{4}-\d{2}-\d{2}$/.test(date)
           ? `<lastmod>${date}</lastmod>`
           : '';
