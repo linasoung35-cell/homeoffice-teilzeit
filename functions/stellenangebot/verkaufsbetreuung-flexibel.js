@@ -1,26 +1,108 @@
-const title = "Mitarbeiter/in (m/w/d) für Verkaufsbetreuung – 100 % Homeoffice";
-const intro = "Für unseren Online-Vertrieb suchen wir Unterstützung bei der schriftlichen Betreuung von Kaufinteressenten und der zuverlässigen Abwicklung von Kaufanfragen und Bestellungen. Es geht hauptsächlich um Kundenservice und Organisation – nicht um Telefonverkauf.";
-const duties = ["Schriftliche Beantwortung von Kundenanfragen","Begleitung von Interessenten bei Fragen zu Produkten","Unterstützung bei Bestellungen und Kaufabwicklung","Nachverfolgung offener Anfragen und Bestellschritte","Aktualisierung vorhandener Online-Angebote"];
-const benefits = ["100 % Homeoffice – vollständig von zu Hause","Freie und flexible Zeiteinteilung, bevorzugt nachmittags bis abends","Als Nebentätigkeit neben dem Hauptberuf möglich","Keine Mindeststunden, keine festen Schichten","Kein Mindestverkauf und keine vorgeschriebenen Verkaufszahlen","Keine Investitionskosten und kein Startkapital","Smartphone und Internet reichen aus","Keine Telefonate, keine Kaltakquise","Wir stellen Produktinformationen, Bilder und Vorlagen bereit","Versand und Logistik werden vollständig übernommen"];
-const fee = "1.500 € monatliches Pauschalhonorar plus 10 % Provision pro erfolgreich vermitteltem Artikel.";
-const schema = {"@context":"https://schema.org","@type":"JobPosting","title":"Mitarbeiter/in (m/w/d) für Verkaufsbetreuung – 100 % Homeoffice","description":"Für unseren Online-Vertrieb suchen wir Unterstützung bei der schriftlichen Betreuung von Kaufinteressenten und der zuverlässigen Abwicklung von Kaufanfragen und Bestellungen. Es geht hauptsächlich um Kundenservice und Organisation – nicht um Telefonverkauf. Schriftliche Beantwortung von Kundenanfragen. Begleitung von Interessenten bei Fragen zu Produkten. Unterstützung bei Bestellungen und Kaufabwicklung. Nachverfolgung offener Anfragen und Bestellschritte. Aktualisierung vorhandener Online-Angebote. 100 % Homeoffice – vollständig von zu Hause. Freie und flexible Zeiteinteilung, bevorzugt nachmittags bis abends. Als Nebentätigkeit neben dem Hauptberuf möglich. Keine Mindeststunden, keine festen Schichten. Kein Mindestverkauf und keine vorgeschriebenen Verkaufszahlen. Keine Investitionskosten und kein Startkapital. Smartphone und Internet reichen aus. Keine Telefonate, keine Kaltakquise. Wir stellen Produktinformationen, Bilder und Vorlagen bereit. Versand und Logistik werden vollständig übernommen. Vergütung: 1.500 € monatliches Pauschalhonorar plus 10 % Provision pro erfolgreich vermitteltem Artikel. Selbstständige Tätigkeit auf Honorarbasis; Beträge vor persönlichen Steuern und Abgaben.","datePosted":"2026-12-03","employmentType":"CONTRACTOR","hiringOrganization":{"@type":"Organization","name":"Online-Handel"},"jobLocationType":"TELECOMMUTE","applicantLocationRequirements":{"@type":"Country","name":"Germany"},"url":"https://homeoffice-teilzeit.pages.dev/stellenangebot/verkaufsbetreuung-flexibel"};
-const esc = value => String(value ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-export async function onRequestGet() {
-  const list = items => items.map(item => '<li>' + esc(item) + '</li>').join('');
-  const html = `<!doctype html>
+const SLUG = 'verkaufsbetreuung-flexibel';
+const DEFAULT_TITLE = 'Mitarbeiter/in (m/w/d) für Verkaufsbetreuung – 100 % Homeoffice';
+const DEFAULT_DESCRIPTION = `Kurzbeschreibung
+Wir suchen zuverlässige Unterstützung für die schriftliche Verkaufsbetreuung unseres Online-Handels. Sie begleiten Interessenten bei Produktfragen, beantworten Nachrichten und unterstützen bei der Kaufabwicklung – vollständig im Homeoffice.
+
+Aufgaben
+- Schriftliche Beantwortung von Kundenanfragen und Nachrichten
+- Betreuung von Kaufinteressenten bei Fragen zu Produkten
+- Unterstützung bei Kaufanfragen und Bestellungen
+- Nachverfolgung offener Anfragen und Bestellschritte
+- Aktualisierung und Pflege vorhandener Online-Angebote
+
+Das bieten wir
+- 100 % Homeoffice – deutschlandweit
+- Freie und flexible Zeiteinteilung, bevorzugt nachmittags und abends
+- Als Nebentätigkeit neben dem Hauptberuf möglich
+- Keine Mindeststunden und keine festen Schichten
+- Kein Mindestverkauf und keine vorgeschriebenen Verkaufszahlen
+- Keine Investitionskosten und kein Startkapital
+- Smartphone und Internetzugang reichen aus
+- Keine Telefonate und keine Kaltakquise
+- Produktinformationen, Bilder und Vorlagen werden bereitgestellt
+- Versand und Logistik übernehmen wir
+
+Vergütung
+1.500 € monatliches Pauschalhonorar plus 10 % Provision pro erfolgreich vermitteltem Artikel.
+
+Hinweis
+Das Pauschalhonorar und die Provision verstehen sich vor persönlichen Steuern und Abgaben. Die konkrete selbstständige Zusammenarbeit wird vertraglich geregelt.`;
+
+const esc = value => String(value ?? '').replace(/[&<>"']/g, c => ({
+  '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'
+}[c]));
+
+export async function onRequestGet({env}) {
+  try {
+    await env.DB.prepare(`CREATE TABLE IF NOT EXISTS fixed_job_pages (
+      slug TEXT PRIMARY KEY,
+      title TEXT NOT NULL,
+      category TEXT NOT NULL,
+      location TEXT NOT NULL,
+      description TEXT NOT NULL,
+      email TEXT NOT NULL,
+      updated_at TEXT NOT NULL DEFAULT (datetime('now'))
+    )`).run();
+
+    await env.DB.prepare(`INSERT OR IGNORE INTO fixed_job_pages
+      (slug,title,category,location,description,email)
+      VALUES (?,?,?,?,?,?)`).bind(
+        SLUG, DEFAULT_TITLE, 'Stellenangebot', 'Deutschlandweit',
+        DEFAULT_DESCRIPTION, 'lina.soung35@gmail.com'
+      ).run();
+
+    const job = await env.DB.prepare(
+      'SELECT title,category,location,description,updated_at FROM fixed_job_pages WHERE slug=?'
+    ).bind(SLUG).first();
+    if (!job) throw new Error('Anzeige nicht gefunden');
+
+    const schema = {
+      '@context':'https://schema.org',
+      '@type':'JobPosting',
+      title:job.title,
+      description:job.description,
+      datePosted:String(job.updated_at || '').slice(0,10) || '2026-12-03',
+      employmentType:'CONTRACTOR',
+      hiringOrganization:{'@type':'Organization',name:'Online-Handel'},
+      jobLocationType:'TELECOMMUTE',
+      applicantLocationRequirements:{'@type':'Country',name:'Germany'},
+      url:'https://homeoffice-teilzeit.pages.dev/stellenangebot/verkaufsbetreuung-flexibel'
+    };
+
+    const html = `<!doctype html>
 <html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="robots" content="index,follow"><title>${esc(title)}</title>
-<meta name="description" content="${esc(intro.slice(0,155))}">
+<meta name="robots" content="index,follow"><title>${esc(job.title)}</title>
+<meta name="description" content="${esc(job.description.slice(0,155))}">
 <link rel="canonical" href="https://homeoffice-teilzeit.pages.dev/stellenangebot/verkaufsbetreuung-flexibel">
 <script type="application/ld+json">${JSON.stringify(schema).replace(/</g,'\\u003c')}</script>
-<style>body{font:16px/1.7 system-ui,sans-serif;margin:0;padding:24px;color:#242424;background:#f7f7f7}main{max-width:850px;margin:30px auto;background:#fff;padding:28px;border:1px solid #ddd;border-radius:14px}h1{line-height:1.25}h2{margin-top:28px}li{margin:6px 0}.meta{color:#555}.fee{font-size:1.08rem;font-weight:700}</style></head>
-<body><main><p><a href="/">← Zur Startseite</a></p><p class="meta">100 % Homeoffice · Deutschlandweit · Selbstständige Tätigkeit auf Honorarbasis</p>
-<h1>${esc(title)}</h1><p>${esc(intro)}</p>
-<h2>Deine Aufgaben</h2><ul>${list(duties)}</ul>
-<h2>Das bieten wir</h2><ul>${list(benefits)}</ul>
-<h2>Vergütung</h2><p class="fee">${esc(fee)}</p>
-<p>Das Pauschalhonorar und die Provision verstehen sich vor persönlichen Steuern und Abgaben. Die konkrete selbstständige Zusammenarbeit wird vertraglich geregelt.</p>
-<p>Interesse? Nutze bitte die Kontaktmöglichkeit auf unserer Website.</p>
-</main></body></html>`;
-  return new Response(html, {headers:{'content-type':'text/html; charset=utf-8','cache-control':'public, max-age=300','x-content-type-options':'nosniff'}});
+<style>
+body{font:16px/1.7 system-ui,sans-serif;margin:0;padding:24px;color:#242424;background:#f7f7f7}
+main{max-width:850px;margin:30px auto;background:#fff;padding:28px;border:1px solid #ddd;border-radius:14px}
+h1{line-height:1.25}.meta{color:#555}.job-description{white-space:pre-wrap;overflow-wrap:anywhere}
+.counter{max-width:850px;margin:0 auto 30px;padding:12px 28px;color:#667085;font-size:14px}
+@media(max-width:600px){main{margin:12px auto;padding:18px}}
+</style></head>
+<body><main>
+<p><a href="/">← Zur Startseite</a></p>
+<p class="meta">${esc(job.category)} · 100 % Homeoffice · ${esc(job.location)} · Selbstständige Tätigkeit auf Honorarbasis</p>
+<h1>${esc(job.title)}</h1>
+<div class="job-description">${esc(job.description)}</div>
+<p>Interesse? Nutze bitte das <a href="/#job-contact">Kontaktformular auf unserer Website</a>.</p>
+</main>
+<div class="counter">Aufrufe dieser Stellenanzeige: <strong id="view-count">…</strong></div>
+<script>
+fetch('/api/visitor-count?page=verkaufsbetreuung-flexibel',{cache:'no-store'})
+.then(r=>r.ok?r.json():Promise.reject())
+.then(d=>{document.getElementById('view-count').textContent=Number(d.count).toLocaleString('de-DE')})
+.catch(()=>{document.getElementById('view-count').textContent='–'});
+</script></body></html>`;
+
+    return new Response(html, {
+      headers:{'content-type':'text/html; charset=utf-8','cache-control':'no-store','x-content-type-options':'nosniff'}
+    });
+  } catch(error) {
+    return new Response('Stellenanzeige momentan nicht verfügbar.', {
+      status:503,headers:{'content-type':'text/plain; charset=utf-8','cache-control':'no-store'}
+    });
+  }
 }
