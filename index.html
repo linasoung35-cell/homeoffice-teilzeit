@@ -282,7 +282,9 @@ function contactForm(subject){
 document.getElementById('job-contact').innerHTML =
   contactForm('Bewerbung – Online-Verkauf im Homeoffice');
 
-fetch('/api/visitor-count?page=primary',{cache:'no-store'}).then(r=>r.ok?r.json():Promise.reject()).then(d=>{document.getElementById('primaryViewCount').textContent=Number(d.count).toLocaleString('de-DE')}).catch(()=>{document.getElementById('primaryViewCount').textContent='–'});\n\n/* Freigegebene Community-Anzeigen laden */
+fetch('/api/visitor-count?page=primary',{cache:'no-store'}).then(r=>r.ok?r.json():Promise.reject()).then(d=>{document.getElementById('primaryViewCount').textContent=Number(d.count).toLocaleString('de-DE')}).catch(()=>{document.getElementById('primaryViewCount').textContent='–'});
+
+/* Freigegebene Community-Anzeigen laden */
 (async function(){
   const list = document.getElementById('approved-listings');
   try {
