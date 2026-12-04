@@ -61,7 +61,8 @@ export async function onRequestGet({env}) {
       '@type':'JobPosting',
       title:job.title,
       description:job.description,
-      datePosted:String(job.updated_at || '').slice(0,10) || '2026-12-03',
+      datePosted:'2026-12-03',
+      dateModified:String(job.updated_at || '').slice(0,10) || '2026-12-03',
       employmentType:'CONTRACTOR',
       hiringOrganization:{'@type':'Organization',name:'Online-Handel'},
       jobLocationType:'TELECOMMUTE',
@@ -86,6 +87,7 @@ h1{line-height:1.25} .meta{color:#555} .job-description{white-space:pre-wrap;ove
 <p><a href="/">← Zur Startseite</a></p>
 <p class="meta">${esc(job.category)} · 100 % Homeoffice · ${esc(job.location)} · Selbstständige Tätigkeit auf Honorarbasis</p>
 <h1>${esc(job.title)}</h1>
+<p class="meta">Zuletzt aktualisiert am ${esc(new Date(String(job.updated_at || '2026-12-03').replace(' ','T')+'Z').toLocaleDateString('de-DE'))}</p>
 <div class="job-description">${esc(job.description)}</div>
 <p>Interesse? Nutze bitte das <a href="/#job-contact">Kontaktformular auf unserer Website</a>.</p>
 </main>
