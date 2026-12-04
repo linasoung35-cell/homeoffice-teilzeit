@@ -262,18 +262,18 @@
               <p>${esc(x.email)}</p>
               <p>Status: ${esc(x.status || 'pending')}</p><p>Aufrufe dieser Anzeige: <strong>${Number(x.views||0).toLocaleString('de-DE')}</strong></p>
 
-              <button type="button" data-edit="${Number(x.id)}">
+              <button type="button" data-edit="${esc(x.id)}">
                 Bearbeiten
               </button>
 
-              ${x.status === 'pending' ? `
+              ${!x.is_fixed && x.status === 'pending' ? `
                 <button type="button" data-id="${Number(x.id)}" data-action="approve">
                   Freigeben
                 </button>
                 <button type="button" data-id="${Number(x.id)}" data-action="reject">
                   Ablehnen
                 </button>
-              ` : Number(x.is_primary) !== 1 ? `
+              ` : !x.is_fixed && Number(x.is_primary) !== 1 ? `
                 <button
                   type="button"
                   data-id="${Number(x.id)}"
@@ -300,7 +300,7 @@
       const editButton = e.target.closest('button[data-edit]');
 
       if (editButton) {
-        const item = items.find(x => Number(x.id) === Number(editButton.dataset.edit));
+        const item = items.find(x => String(x.id) === String(editButton.dataset.edit));
         if (!item) return;
 
         editForm.elements.id.value = item.id;
@@ -351,7 +351,7 @@
       status.textContent = 'Änderungen werden gespeichert …';
 
       const data = Object.fromEntries(new FormData(editForm).entries());
-      data.id = Number(data.id);
+      data.id = String(data.id);
 
       try {
         const r = await fetch('/api/admin/edit', {
