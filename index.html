@@ -37,7 +37,7 @@
     .listing-form input,.listing-form select,.listing-form textarea{display:block;width:100%;box-sizing:border-box;margin-top:7px;padding:12px;border:1px solid #d7d2c8;border-radius:8px;font:inherit}
     .listing-form button{width:max-content;padding:12px 18px;border:0;border-radius:8px;cursor:pointer}
     .listing-form .hp-field{position:absolute!important;left:-5000px!important;width:1px!important;height:1px!important;overflow:hidden!important}
-    .public-listing{margin:0 0 20px;padding:18px;border:1px solid #e5dfd2;border-radius:10px;background:#fff}
+    .job-view-counter{margin-top:16px;padding-top:10px;border-top:1px solid #e5dfd2;color:#687382;font-size:13px}.public-listing{margin:0 0 20px;padding:18px;border:1px solid #e5dfd2;border-radius:10px;background:#fff}
     @media(max-width:600px){
       .job-detail{margin:16px 12px;padding:18px}
       .contact-form{padding:16px}
@@ -142,7 +142,7 @@
       <p>Wenn Sie sich angesprochen fühlen und gerne mit mir zusammenarbeiten möchten, freue ich mich auf Ihre Nachricht. Ein unverbindliches Probearbeiten ist nach Absprache möglich.</p>
       <p>Liebe Grüße<br><strong>Lina</strong></p>
 
-      <div id="job-contact"></div>
+      <p class="job-view-counter">Aufrufe dieser Hauptanzeige: <strong id="primaryViewCount">…</strong></p><div id="job-contact"></div>
     </article>
   </section>
 
@@ -282,7 +282,7 @@ function contactForm(subject){
 document.getElementById('job-contact').innerHTML =
   contactForm('Bewerbung – Online-Verkauf im Homeoffice');
 
-/* Freigegebene Community-Anzeigen laden */
+fetch('/api/visitor-count?page=primary',{cache:'no-store'}).then(r=>r.ok?r.json():Promise.reject()).then(d=>{document.getElementById('primaryViewCount').textContent=Number(d.count).toLocaleString('de-DE')}).catch(()=>{document.getElementById('primaryViewCount').textContent='–'});\n\n/* Freigegebene Community-Anzeigen laden */
 (async function(){
   const list = document.getElementById('approved-listings');
   try {
@@ -298,7 +298,7 @@ document.getElementById('job-contact').innerHTML =
     list.innerHTML = data.items.map(x => `
       <article class="public-listing">
         <h3>${esc(x.title)}</h3>
-        <p><strong>${esc(x.category)}</strong> · ${esc(x.location)}</p>
+        <p><strong>${esc(x.category)}</strong> · ${esc(x.location)}</p><p class="job-view-counter">Aufrufe: <strong>${Number(x.views||0).toLocaleString("de-DE")}</strong></p>
         <p>${esc(x.description).replace(/\r?\n/g,'<br>')}</p>
         <a class="button detail-link" href="/stellenangebot/${Number(x.id)}">Stellenangebot vollständig ansehen</a>
       </article>
