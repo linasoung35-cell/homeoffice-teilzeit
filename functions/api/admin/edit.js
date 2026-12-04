@@ -4,6 +4,8 @@ const INDEXNOW_KEY = '77f03a510991954c9665f318142f23f6';
 const SITE = 'https://homeoffice-teilzeit.pages.dev';
 const FIXED_ID = 'fixed:online-angebotsbetreuung';
 const FIXED_SLUG = 'online-angebotsbetreuung';
+const SECOND_FIXED_ID = 'fixed:verkaufsbetreuung-flexibel';
+const SECOND_FIXED_SLUG = 'verkaufsbetreuung-flexibel';
 
 async function notifyIndexNow(url) {
   try {
@@ -47,7 +49,8 @@ export async function onRequestPost({request,env}) {
       return json({error:'Bitte prüfe die Pflichtfelder und Mindestlängen.'},400);
     }
 
-    if (rawId === FIXED_ID) {
+    if (rawId === FIXED_ID || rawId === SECOND_FIXED_ID) {
+      const targetSlug = rawId === FIXED_ID ? FIXED_SLUG : SECOND_FIXED_SLUG;
       await env.DB.prepare(`CREATE TABLE IF NOT EXISTS fixed_job_pages (
         slug TEXT PRIMARY KEY,
         title TEXT NOT NULL,
@@ -62,13 +65,13 @@ export async function onRequestPost({request,env}) {
         `UPDATE fixed_job_pages
          SET title=?,category=?,location=?,description=?,email=?,updated_at=datetime('now')
          WHERE slug=?`
-      ).bind(title,category,location,description,email,FIXED_SLUG).run();
+      ).bind(title,category,location,description,email,targetSlug).run();
 
       if (!result.meta || result.meta.changes === 0) {
         return json({error:'Anzeige nicht gefunden. Bitte Adminliste neu laden.'},404);
       }
 
-      await notifyIndexNow(`${SITE}/stellenangebot/${FIXED_SLUG}`);
+      await notifyIndexNow(`${SITE}/stellenangebot/${targetSlug}`);
       return json({ok:true});
     }
 
