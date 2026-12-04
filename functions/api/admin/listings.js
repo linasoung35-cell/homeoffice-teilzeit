@@ -29,6 +29,37 @@ Vergütung
 Hinweis
 Das Pauschalhonorar und die Provision verstehen sich vor persönlichen Steuern und Abgaben. Die konkrete selbstständige Zusammenarbeit wird vertraglich geregelt.`;
 
+
+const SECOND_FIXED_SLUG = 'verkaufsbetreuung-flexibel';
+const SECOND_FIXED_TITLE = 'Mitarbeiter/in (m/w/d) für Verkaufsbetreuung – 100 % Homeoffice';
+const SECOND_FIXED_DESCRIPTION = `Kurzbeschreibung
+Wir suchen zuverlässige Unterstützung für die schriftliche Verkaufsbetreuung unseres Online-Handels. Sie begleiten Interessenten bei Produktfragen, beantworten Nachrichten und unterstützen bei der Kaufabwicklung – vollständig im Homeoffice.
+
+Aufgaben
+- Schriftliche Beantwortung von Kundenanfragen und Nachrichten
+- Betreuung von Kaufinteressenten bei Fragen zu Produkten
+- Unterstützung bei Kaufanfragen und Bestellungen
+- Nachverfolgung offener Anfragen und Bestellschritte
+- Aktualisierung und Pflege vorhandener Online-Angebote
+
+Das bieten wir
+- 100 % Homeoffice – deutschlandweit
+- Freie und flexible Zeiteinteilung, bevorzugt nachmittags und abends
+- Als Nebentätigkeit neben dem Hauptberuf möglich
+- Keine Mindeststunden und keine festen Schichten
+- Kein Mindestverkauf und keine vorgeschriebenen Verkaufszahlen
+- Keine Investitionskosten und kein Startkapital
+- Smartphone und Internetzugang reichen aus
+- Keine Telefonate und keine Kaltakquise
+- Produktinformationen, Bilder und Vorlagen werden bereitgestellt
+- Versand und Logistik übernehmen wir
+
+Vergütung
+1.500 € monatliches Pauschalhonorar plus 10 % Provision pro erfolgreich vermitteltem Artikel.
+
+Hinweis
+Das Pauschalhonorar und die Provision verstehen sich vor persönlichen Steuern und Abgaben. Die konkrete selbstständige Zusammenarbeit wird vertraglich geregelt.`;
+
 async function ensureFixedListing(env) {
   await env.DB.prepare(`CREATE TABLE IF NOT EXISTS fixed_job_pages (
     slug TEXT PRIMARY KEY,
@@ -50,6 +81,17 @@ async function ensureFixedListing(env) {
       FIXED_DESCRIPTION,
       'lina.soung35@gmail.com'
     ).run();
+
+  await env.DB.prepare(`INSERT OR IGNORE INTO fixed_job_pages
+    (slug,title,category,location,description,email)
+    VALUES (?,?,?,?,?,?)`).bind(
+      SECOND_FIXED_SLUG,
+      SECOND_FIXED_TITLE,
+      'Stellenangebot',
+      'Deutschlandweit',
+      SECOND_FIXED_DESCRIPTION,
+      'lina.soung35@gmail.com'
+    ).run();
 }
 
 export async function onRequestGet({request,env}) {
@@ -65,24 +107,25 @@ export async function onRequestGet({request,env}) {
       "SELECT l.*,COALESCE(v.views,CASE WHEN l.is_primary=1 THEN (SELECT views FROM job_page_views WHERE page_key='primary') ELSE 0 END) AS views FROM listings l LEFT JOIN job_page_views v ON v.page_key='job:' || l.id WHERE l.status IN ('pending','approved') ORDER BY l.created_at ASC"
     ).all();
 
-    const fixed = await env.DB.prepare(
-      "SELECT slug,title,category,location,description,email FROM fixed_job_pages WHERE slug=?"
-    ).bind(FIXED_SLUG).first();
-    const fixedViews = await env.DB.prepare(
-      "SELECT views FROM job_page_views WHERE page_key=?"
-    ).bind(FIXED_SLUG).first();
+    const {results:fixedRows=[]} = await env.DB.prepare(
+      "SELECT slug,title,category,location,description,email FROM fixed_job_pages WHERE slug IN (?,?) ORDER BY slug"
+    ).bind(FIXED_SLUG,SECOND_FIXED_SLUG).all();
 
-    const items = fixed ? [
-      ...results,
-      {
+    const fixedItems = await Promise.all(fixedRows.map(async fixed => {
+      const viewRow = await env.DB.prepare(
+        "SELECT views FROM job_page_views WHERE page_key=?"
+      ).bind(fixed.slug).first();
+      return {
         ...fixed,
-        id: 'fixed:' + FIXED_SLUG,
+        id: 'fixed:' + fixed.slug,
         status: 'approved',
         is_primary: 0,
         is_fixed: 1,
-        views: fixedViews?.views || 0
-      }
-    ] : results;
+        views: viewRow?.views || 0
+      };
+    }));
+
+    const items = [...results,...fixedItems];
 
     return json({items});
   } catch(e) {
