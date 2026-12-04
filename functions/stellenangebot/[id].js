@@ -22,7 +22,7 @@ function response(html, status = 200) {
     status,
     headers: {
       'Content-Type': 'text/html; charset=UTF-8',
-      'Cache-Control': 'public, max-age=300',
+      'Cache-Control': 'no-store',
       'X-Content-Type-Options': 'nosniff'
     }
   });
@@ -228,7 +228,7 @@ document.getElementById('application-form').addEventListener('submit', async eve
   }
 });
 </script>
-<script>(async()=>{const el=document.getElementById('jobViewCount');try{const r=await fetch('/api/visitor-count?jobId=${job.id}',{cache:'no-store'});if(!r.ok)throw 0;const d=await r.json();el.textContent=Number(d.count).toLocaleString('de-DE')}catch(e){el.textContent='–'}})();</script></body>
+<script>(async()=>{const el=document.getElementById('jobViewCount');try{const r=await fetch('/api/visitor-count?jobId=' + ${job.id},{cache:'no-store'});if(!r.ok)throw 0;const d=await r.json();el.textContent=Number(d.count).toLocaleString('de-DE')}catch(e){el.textContent='–'}})();</script></body>
 </html>`;
 
     return response(html);
