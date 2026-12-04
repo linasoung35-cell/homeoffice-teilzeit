@@ -260,11 +260,12 @@
               <p>${esc(x.category)} · ${esc(x.location)}</p>
               <p>${esc(x.description).replace(/\n/g, '<br>')}</p>
               <p>${esc(x.email)}</p>
-              <p>Status: ${esc(x.status || 'pending')}</p><p>Aufrufe dieser Anzeige: <strong>${Number(x.views||0).toLocaleString('de-DE')}</strong></p>
+              <p>Status: ${esc(x.status || 'pending')}</p><p>Zuletzt aktualisiert: ${esc(x.updated_at || x.created_at || 'Noch nicht vermerkt')}</p><p>Aufrufe dieser Anzeige: <strong>${Number(x.views||0).toLocaleString('de-DE')}</strong></p>
 
               <button type="button" data-edit="${esc(x.id)}">
                 Bearbeiten
               </button>
+              ${x.status === 'approved' ? `<button type="button" data-refresh="${esc(x.id)}">Anzeige aktualisieren</button>` : ''}
 
               ${!x.is_fixed && x.status === 'pending' ? `
                 <button type="button" data-id="${Number(x.id)}" data-action="approve">
@@ -297,6 +298,20 @@
     });
 
     queue.addEventListener('click', async e => {
+      const refreshButton = e.target.closest('button[data-refresh]');
+      if (refreshButton) {
+        if (!confirm('Diese Anzeige als geprüft und aktuell markieren?')) return;
+        refreshButton.disabled = true;
+        try {
+          const r = await fetch('/api/admin/refresh', {method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({id:String(refreshButton.dataset.refresh)})});
+          const d = await r.json();
+          if (!r.ok) throw Error(d.error || 'Aktualisierung fehlgeschlagen');
+          status.textContent = 'Anzeige wurde aktualisiert. Google kann die Seite nun erneut abrufen.';
+          await load();
+        } catch (err) { status.textContent = err.message; refreshButton.disabled = false; }
+        return;
+      }
+
       const editButton = e.target.closest('button[data-edit]');
 
       if (editButton) {
