@@ -260,7 +260,7 @@
               <p>${esc(x.category)} · ${esc(x.location)}</p>
               <p>${esc(x.description).replace(/\n/g, '<br>')}</p>
               <p>${esc(x.email)}</p>
-              <p>Status: ${esc(x.status || 'pending')}</p>
+              <p>Status: ${esc(x.status || 'pending')}</p><p>Aufrufe dieser Anzeige: <strong>${Number(x.views||0).toLocaleString('de-DE')}</strong></p>
 
               <button type="button" data-edit="${Number(x.id)}">
                 Bearbeiten
