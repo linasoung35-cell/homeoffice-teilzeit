@@ -19,7 +19,7 @@ export async function onRequestGet({ env }) {
         <loc>${baseUrl}/</loc>
       </url>`,
       `<url>
-        <loc>${baseUrl}/stellenangebot.html</loc>
+        <loc>${baseUrl}/stellenangebot</loc>
       </url>`,
       `<url>
         <loc>${baseUrl}/stellenangebot/online-verkauf-kundenbetreuung</loc>
