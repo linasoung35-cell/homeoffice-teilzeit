@@ -7,6 +7,14 @@ const staticJobs = [
 ];
 export async function onRequest(context) {
   const url = new URL(context.request.url);
+
+  // The portal project is a duplicate deployment of the canonical site.
+  // Permanently send visitors and search engines to the one main address.
+  if (url.hostname === 'homeoffice-teilzeit-portal.pages.dev') {
+    const destination = new URL(url.pathname + url.search, 'https://homeoffice-teilzeit.pages.dev');
+    return Response.redirect(destination.toString(), 301);
+  }
+
   if (url.pathname === '/api/visitor-count' && context.request.method === 'GET') {
     const page = url.searchParams.get('page');
     const json = (data, status = 200) => new Response(JSON.stringify(data), {status, headers: {'content-type':'application/json; charset=utf-8','cache-control':'no-store'}});
