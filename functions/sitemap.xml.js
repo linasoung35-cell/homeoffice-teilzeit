@@ -2,7 +2,7 @@ export async function onRequestGet({ env }) {
   const baseUrl = 'https://homeoffice-teilzeit.pages.dev';
   let results = [];
 
-  // The sitemap must remain available even if the D1 database is temporarily unavailable.
+  // Keep the sitemap available even if D1 is temporarily unavailable.
   if (env.DB) {
     try {
       ({ results = [] } = await env.DB.prepare(
@@ -20,23 +20,26 @@ export async function onRequestGet({ env }) {
   }
 
   const fixedUrls = [
-    `${baseUrl}/`,
-    `${baseUrl}/stellenangebot`,
-    `${baseUrl}/stellenangebot/online-verkauf-kundenbetreuung`,
-    `${baseUrl}/stellenangebot/online-angebotsbetreuung`,
-    `${baseUrl}/stellenangebot/verkaufsbetreuung-flexibel`
+    baseUrl + '/',
+    baseUrl + '/stellenangebot',
+    baseUrl + '/stellenangebot/online-verkauf-kundenbetreuung',
+    baseUrl + '/stellenangebot/online-angebotsbetreuung',
+    baseUrl + '/stellenangebot/verkaufsbetreuung-flexibel'
   ];
+  const entries = fixedUrls.map(loc => '<url><loc>' + loc + '</loc></url>');
 
-  const entries = fixedUrls.map(loc => `<url><loc>${loc}</loc></url>`);
   for (const job of results) {
     const id = Number(job.id);
     if (!Number.isSafeInteger(id) || id <= 0) continue;
     const rawDate = String(job.updated_at || job.created_at || '').slice(0, 10);
-    const lastmod = /^\\d{4}-\\d{2}-\\d{2}$/.test(rawDate) ? `<lastmod>${rawDate}</lastmod>` : '';
-    entries.push(`<url><loc>${baseUrl}/stellenangebot/${id}</loc>${lastmod}</url>`);
+    const lastmod = /^\d{4}-\d{2}-\d{2}$/.test(rawDate) ? '<lastmod>' + rawDate + '</lastmod>' : '';
+    entries.push('<url><loc>' + baseUrl + '/stellenangebot/' + id + '</loc>' + lastmod + '</url>');
   }
 
-  const xml = `<?xml version="1.0" encoding="UTF-8"?>\\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\\n${entries.join('\\n')}\\n</urlset>`;
+  const xml = '<?xml version="1.0" encoding="UTF-8"?>\n' +
+    '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' +
+    entries.join('\n') + '\n</urlset>';
+
   return new Response(xml, {
     status: 200,
     headers: {
