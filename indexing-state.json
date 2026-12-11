@@ -1,1 +1,32 @@
-{}
+{
+  "2": {
+    "url": "https://homeoffice-teilzeit.pages.dev/stellenangebot/2",
+    "fingerprint": "5193c74c2513dcb17eb8da9374fc4ff904b3851155e4a5b7c1c4891b877d5656",
+    "active": true
+  },
+  "5": {
+    "url": "https://homeoffice-teilzeit.pages.dev/stellenangebot/5",
+    "fingerprint": "3bfa14384a38330c8521e2c2e98dbb583c31a5317f2935abe360387b5cb5313f",
+    "active": true
+  },
+  "6": {
+    "url": "https://homeoffice-teilzeit.pages.dev/stellenangebot/6",
+    "fingerprint": "252f157d2be3ef59e52e5fbdde8bed6519cd4c94588ea39aded5ee5325e5e755",
+    "active": true
+  },
+  "7": {
+    "url": "https://homeoffice-teilzeit.pages.dev/stellenangebot/7",
+    "fingerprint": "dbdf3fc5f6c6db1e6019f71ed2dd188f51fac9bf9b5e846b024133382189a5b9",
+    "active": true
+  },
+  "8": {
+    "url": "https://homeoffice-teilzeit.pages.dev/stellenangebot/8",
+    "fingerprint": "87e0d0504e3a6c18205c235e2575f34c043b99384f1824d5f3c488cd11e6b940",
+    "active": true
+  },
+  "9": {
+    "url": "https://homeoffice-teilzeit.pages.dev/stellenangebot/9",
+    "fingerprint": "cb3d8d2e07808633ad4222a1eb55b607e5f184af44d8ade1f6446a0dc7b04c20",
+    "active": true
+  }
+}
