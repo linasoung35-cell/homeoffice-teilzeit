@@ -91,7 +91,7 @@ export async function onRequestGet({ env, params }) {
       employmentType: 'PART_TIME',
       hiringOrganization: {
         '@type': 'Organization',
-        name: 'Lina Soung',
+        name: 'Lina Online Shop',
         sameAs: 'https://homeoffice-teilzeit.pages.dev/'
       },
       directApply: true,
