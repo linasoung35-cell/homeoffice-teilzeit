@@ -88,7 +88,7 @@ export async function onRequestGet({ env, params }) {
       description,
       datePosted,
       ...(dateModified ? { dateModified } : {}),
-      employmentType: 'PART_TIME',
+      employmentType: /freie Mitarbeit|freiberuf|selbstständig|selbststaendig|honorar/i.test([title, description].join(' ')) ? 'CONTRACTOR' : 'PART_TIME',
       hiringOrganization: {
         '@type': 'Organization',
         name: 'Lina Online Shop',
