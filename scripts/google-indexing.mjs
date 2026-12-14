@@ -3,6 +3,7 @@ import { readFile, writeFile } from "node:fs/promises";
 import { GoogleAuth } from "google-auth-library";
 
 const BASE = "https://homeoffice-teilzeit.pages.dev";
+// Google notifications use the same verified workload identity as the other job portals.
 const LISTINGS_API = BASE + "/api/listings";
 const STATE_PATH = "indexing-state.json";
 const auth = new GoogleAuth({
