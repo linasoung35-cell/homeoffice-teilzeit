@@ -5,12 +5,46 @@ import { GoogleAuth } from "google-auth-library";
 const BASE = "https://homeoffice-teilzeit.pages.dev";
 const LISTINGS_API = BASE + "/api/listings";
 const STATE_PATH = "indexing-state.json";
-const credentialsText = process.env.GOOGLE_INDEXING_SERVICE_ACCOUNT_JSON;
-if (!credentialsText) throw new Error("Missing GitHub secret GOOGLE_INDEXING_SERVICE_ACCOUNT_JSON.");
-
-const credentials = JSON.parse(credentialsText);
-const auth = new GoogleAuth({ credentials, scopes: ["https://www.googleapis.com/auth/indexing"] });
+const auth = new GoogleAuth({
+  scopes: [
+    "https://www.googleapis.com/auth/cloud-platform",
+    "https://www.googleapis.com/auth/indexing",
+    "https://www.googleapis.com/auth/siteverification"
+  ]
+});
 const client = await auth.getClient();
+const identity = await auth.getCredentials();
+const serviceAccount = identity.client_email;
+if (!serviceAccount) throw new Error("Google workload identity did not expose a service-account identity.");
+
+const verificationFile = "googlea3d7b333e564616d.html";
+const verificationUrl = `${BASE}/${verificationFile}`;
+const verificationResponse = await fetch(verificationUrl, { cache: "no-store" });
+if (!verificationResponse.ok || (await verificationResponse.text()).trim() !== `google-site-verification: ${verificationFile}`) {
+  throw new Error("Homeoffice Google verification file is not publicly available.");
+}
+const resourcesResponse = await client.request({
+  url: "https://www.googleapis.com/siteVerification/v1/webResource",
+  method: "GET"
+});
+const resources = resourcesResponse.data?.items || [];
+const ownedSite = resources.find(resource =>
+  resource.site?.type === "SITE" &&
+  String(resource.site?.identifier || "").replace(/\\/+$/, "") === BASE
+);
+if (!ownedSite?.owners?.includes(serviceAccount)) {
+  const verified = await client.request({
+    url: "https://www.googleapis.com/siteVerification/v1/webResource?verificationMethod=FILE",
+    method: "POST",
+    data: { site: { type: "SITE", identifier: `${BASE}/` } }
+  });
+  if (!verified.data?.owners?.includes(serviceAccount)) {
+    throw new Error("Google Site Verification API did not confirm the indexing service account as an owner.");
+  }
+  console.log("Google Search Console ownership verified for: " + serviceAccount);
+} else {
+  console.log("Google Search Console ownership already verified for: " + serviceAccount);
+}
 
 async function googleNotify(url, type) {
   await client.request({
