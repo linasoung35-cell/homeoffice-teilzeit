@@ -60,6 +60,35 @@ for (const job of listings) {
   }
 }
 
+// The sitemap also contains three fixed, slug-based JobPosting pages.
+// They are not returned by /api/listings, so submit them separately.
+const fixedPages = [
+  "online-verkauf-kundenbetreuung",
+  "online-angebotsbetreuung",
+  "verkaufsbetreuung-flexibel"
+];
+for (const slug of fixedPages) {
+  const url = `${BASE}/stellenangebot/${slug}`;
+  activeUrls.add(url);
+  const source = await readFile(`functions/stellenangebot/${slug}.js`, "utf8");
+  const fingerprint = createHash("sha256").update(source).digest("hex");
+  if (previous[slug]?.active && previous[slug]?.fingerprint === fingerprint) {
+    next[slug] = { url, fingerprint, active: true };
+    unchanged++;
+    continue;
+  }
+  try {
+    await googleNotify(url, "URL_UPDATED");
+    next[slug] = { url, fingerprint, active: true };
+    updated++;
+    console.log(`Google accepted notification: URL_UPDATED ${url}`);
+  } catch (error) {
+    failed++;
+    console.error(`Google notification failed for ${url}: ${error.message}`);
+    if (previous[slug]) next[slug] = previous[slug];
+  }
+}
+
 for (const [id, old] of Object.entries(previous)) {
   if (old.active && old.url && !activeUrls.has(old.url)) {
     try {
