@@ -6,11 +6,10 @@ import { GoogleAuth } from "google-auth-library";
 const BASE = "https://homeoffice-teilzeit.pages.dev";
 const LISTINGS_API = BASE + "/api/listings";
 const STATE_PATH = "indexing-state.json";
-const credentialsText = process.env.GOOGLE_INDEXING_SERVICE_ACCOUNT_JSON;
-if (!credentialsText) throw new Error("Missing GitHub secret GOOGLE_INDEXING_SERVICE_ACCOUNT_JSON.");
-
-const credentials = JSON.parse(credentialsText);
-const auth = new GoogleAuth({ credentials, scopes: ["https://www.googleapis.com/auth/indexing"] });
+// GitHub Actions provides short-lived Google credentials through Workload Identity Federation.
+const auth = new GoogleAuth({
+  scopes: ["https://www.googleapis.com/auth/cloud-platform", "https://www.googleapis.com/auth/indexing"]
+});
 const client = await auth.getClient();
 
 async function googleNotify(url, type) {
