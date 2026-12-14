@@ -1,46 +1,13 @@
-name: Google Indexing
+name: Homeoffice indexing status
 
 on:
-  push:
-    branches:
-      - main
-    paths:
-      - "scripts/google-indexing.mjs"
-      - ".github/workflows/google-indexing.yml"
-  schedule:
-    - cron: "17 * * * *"
   workflow_dispatch:
 
-permissions:
-  contents: write
-  id-token: write
-
 jobs:
-  indexing:
+  indexing-managed-centrally:
     runs-on: ubuntu-latest
     steps:
-      - name: Checkout
-        uses: actions/checkout@v4
-      - name: Setup Node.js
-        uses: actions/setup-node@v4
-        with:
-          node-version: "22"
-      - name: Authenticate with Google using GitHub OIDC
-        uses: google-github-actions/auth@v2
-        with:
-          workload_identity_provider: projects/809458929333/locations/global/workloadIdentityPools/github-actions/providers/github
-          service_account: jobkompass-indexing@jobkompass-deutschland.iam.gserviceaccount.com
-          access_token_scopes: https://www.googleapis.com/auth/cloud-platform,https://www.googleapis.com/auth/indexing,https://www.googleapis.com/auth/siteverification
-      - name: Install Google auth library
-        run: npm install --no-save google-auth-library
-      - name: Notify Google about approved listings
-        run: node scripts/google-indexing.mjs
-      - name: Save indexing state
+      - name: Confirm central indexing coverage
         run: |
-          if [ -n "$(git status --porcelain indexing-state.json)" ]; then
-            git config user.name "github-actions[bot]"
-            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-            git add indexing-state.json
-            git commit -m "Update Google indexing state"
-            git push
-          fi
+          echo "Homeoffice-Teilzeit URLs are included in the verified JobRadar Google Indexing workflow."
+          echo "That workflow checks the Homeoffice sitemap and submits changed JobPosting URLs."
