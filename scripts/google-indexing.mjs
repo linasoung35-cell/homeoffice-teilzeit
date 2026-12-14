@@ -30,7 +30,7 @@ const resourcesResponse = await client.request({
 const resources = resourcesResponse.data?.items || [];
 const ownedSite = resources.find(resource =>
   resource.site?.type === "SITE" &&
-  String(resource.site?.identifier || "").replace(/\\/+$/, "") === BASE
+  new URL(resource.site?.identifier || "").origin === BASE
 );
 if (!ownedSite?.owners?.includes(serviceAccount)) {
   const verified = await client.request({
