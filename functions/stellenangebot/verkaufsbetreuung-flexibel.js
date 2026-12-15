@@ -72,7 +72,7 @@ export async function onRequestGet({env}) {
 
     const html = `<!doctype html>
 <html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="robots" content="index,follow"><title>${esc(job.title.length > 55 ? job.title.slice(0, 54).replace(/\s+\S*$/, '').trim() + '…' : job.title)} | Homeoffice-Teilzeit</title>
+<meta name="robots" content="index,follow"><title>${esc(job.title.length > 35 ? job.title.slice(0, 34).replace(/\s+\S*$/, '').trim() + '…' : job.title)} | Homeoffice-Teilzeit</title>
 <meta name="description" content="${esc(job.description.slice(0,155))}">
 <link rel="canonical" href="https://homeoffice-teilzeit.pages.dev/stellenangebot/verkaufsbetreuung-flexibel">
 <script type="application/ld+json">${JSON.stringify(schema).replace(/</g,'\\u003c')}</script>
