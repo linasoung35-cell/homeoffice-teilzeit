@@ -49,7 +49,7 @@ export async function onRequestGet() {
 <meta name="description" content="${esc(title)} – 100 % Homeoffice deutschlandweit.">
 <link rel="canonical" href="${pageUrl}">
 <link rel="stylesheet" href="/style.css">
-<title>${esc(title.length > 32 ? title.slice(0, 32).replace(/\s+\S*$/, '').trim() + '…' : title)} | Homeoffice-Teilzeit</title>
+<title>${esc(title.length > 35 ? title.slice(0, 35).replace(/\s+\S*$/, '').trim() + '…' : title)} | Homeoffice-Teilzeit</title>
 <script type="application/ld+json">${schema}<\/script>
 </head>
 <body>
