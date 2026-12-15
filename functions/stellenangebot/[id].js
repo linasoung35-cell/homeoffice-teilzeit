@@ -56,6 +56,7 @@ export async function onRequestGet({ env, params }) {
     }
 
     const title = String(job.title || '');
+    const seoTitle = title.length > 32 ? title.slice(0, 32).replace(/\\s+\\S*$/, '').trim() + '…' : title;
     const location = String(job.location || '');
     const description = hideEmails(job.description || '');
     const pageUrl =
@@ -118,7 +119,7 @@ export async function onRequestGet({ env, params }) {
   <meta name="description" content="${esc(title)} – ${esc(location)}">
   <link rel="canonical" href="${pageUrl}">
   <link rel="stylesheet" href="/style.css">
-  <title>${esc(title)} | Homeoffice-Teilzeit</title>
+  <title>${esc(seoTitle)} | Homeoffice-Teilzeit</title>
   <script type="application/ld+json">${schema}</script>
   <style>
     body {
