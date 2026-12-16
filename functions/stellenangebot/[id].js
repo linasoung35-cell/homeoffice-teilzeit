@@ -78,15 +78,27 @@ export async function onRequestGet({ env, params }) {
     const seoTitle = title;
     const location = String(job.location || '');
     const expandedDescription = ({
-      7: `Unterstützung beim digitalen Verkauf ausgewählter Haushalts- und Alltagsprodukte. Du beantwortest schriftliche Produktanfragen, gibst bereitgestellte Informationen weiter und begleitest Interessenten bei ihrer Kaufentscheidung. Produktinformationen, Preise, Bilder und Vorlagen werden bereitgestellt. Die Tätigkeit erfolgt vollständig im Homeoffice, deutschlandweit und mit flexibler Zeiteinteilung. Keine Telefonate und keine Kaltakquise; Versand, Lagerhaltung und Logistik übernehmen wir.
+      7: `Für die Unterstützung im digitalen Verkauf werden eingehende schriftliche Anfragen zu ausgewählten Haushalts- und Alltagsprodukten bearbeitet. Du nutzt die bereitgestellten Produktinformationen, Preise, Bilder und Textvorlagen, um Interessenten verständlich über die angebotenen Artikel zu informieren. Du beantwortest Nachrichten, greifst offene Produktfragen auf und begleitest Interessenten im schriftlichen Austausch bis zu ihrer Kaufentscheidung. Dabei ist eine sorgfältige und freundliche Kommunikation wichtig.
+
+Die Tätigkeit findet vollständig im Homeoffice statt und kann deutschlandweit mit flexibler Zeiteinteilung ausgeübt werden. Die benötigten Informationen und Vorlagen werden zur Verfügung gestellt. Telefonate oder Kaltakquise gehören ausdrücklich nicht zu den Aufgaben. Lagerhaltung, Verpackung, Versand und die weitere Logistik werden vom Unternehmen übernommen.
+
+Die Aufgabe eignet sich für Personen, die gerne schriftlich kommunizieren, Informationen zuverlässig weitergeben und selbstständig am Computer, Tablet oder Smartphone arbeiten.
 
 Vergütung
 603 € monatliche Festvergütung plus 10 % Verkaufsprovision.`,
-      8: `Unterstützung bei der digitalen Auftragsbearbeitung. Du strukturierst eingehende Bestellinformationen und schriftliche Kundenanfragen, prüfst Angaben auf Vollständigkeit, dokumentierst offene Punkte und leitest Anliegen bei Bedarf weiter. Vorlagen und erforderliche Informationen werden bereitgestellt. Die Tätigkeit erfolgt vollständig im Homeoffice mit flexibler Zeiteinteilung. Keine Lagerarbeit, kein Verpacken und kein Versand.
+      8: `Für die digitale Auftragsbearbeitung werden eingehende Bestellinformationen und schriftliche Kundenanliegen übersichtlich vorbereitet. Du sichtest die übermittelten Angaben, prüfst sie auf erkennbare Vollständigkeit und hältst fehlende oder unklare Informationen fest. Bei Rückfragen oder besonderen Anliegen leitest du die Informationen an die zuständige Stelle weiter. Außerdem unterstützt du dabei, den schriftlichen Überblick über offene Vorgänge zu behalten.
+
+Die Arbeit erfolgt vollständig im Homeoffice und deutschlandweit mit flexibler Zeiteinteilung. Erforderliche Informationen und Vorlagen werden bereitgestellt. Es handelt sich um eine organisatorische und digitale Unterstützung: Lagerarbeit, Verpacken und Versand gehören nicht zu dieser Tätigkeit und werden vom Unternehmen übernommen.
+
+Wichtig sind eine sorgfältige Arbeitsweise, ein guter schriftlicher Umgang mit Informationen und Zuverlässigkeit bei der Bearbeitung übermittelter Angaben. Die Tätigkeit kann mit einem geeigneten Smartphone, Tablet oder Computer und Internetzugang ausgeführt werden.
 
 Vergütung
 603 € monatliche Festvergütung plus 10 % Provision.`,
-      9: `Unterstützung bei der Produktrecherche und beim Angebotsvergleich. Du sammelst öffentlich verfügbare Produktinformationen, vergleichst Eigenschaften und hältst relevante Angebotsdetails anhand bereitgestellter Vorlagen fest. Die Tätigkeit erfolgt vollständig im Homeoffice mit flexibler Zeiteinteilung. Die benötigten Vorlagen und Informationen werden bereitgestellt.
+      9: `Bei dieser Tätigkeit unterstützt du die Vorbereitung und Pflege von Online-Angeboten durch strukturierte Produktrecherche. Du sammelst öffentlich zugängliche Informationen zu Produkten, vergleichst die angegebenen Eigenschaften und hältst wichtige Angebotsdetails übersichtlich fest. Dazu gehört, Informationen aus unterschiedlichen Produktdarstellungen zusammenzutragen, Unterschiede nachvollziehbar zu dokumentieren und die Ergebnisse anhand der bereitgestellten Vorlagen aufzubereiten.
+
+Die Tätigkeit erfolgt vollständig im Homeoffice und kann deutschlandweit mit flexibler Zeiteinteilung ausgeübt werden. Benötigte Informationen, Vorgaben und Vorlagen werden bereitgestellt. Im Mittelpunkt steht die sorgfältige digitale Recherche und Dokumentation; ein telefonischer Vertrieb oder eine Kaltakquise sind nicht Bestandteil der Aufgabe.
+
+Geeignet ist die Tätigkeit für Personen, die aufmerksam recherchieren, Angaben vergleichen und Informationen verständlich sowie ordentlich festhalten können. Gearbeitet werden kann mit einem Smartphone, Tablet oder Computer und Internetzugang.
 
 Vergütung
 603 € monatliche Festvergütung plus 10 % Provision.`
