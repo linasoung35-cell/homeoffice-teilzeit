@@ -25,6 +25,17 @@ function normalizePay(value) {
     .replace(/monatliches Honorar/gi, 'monatliche feste Vergütung');
 }
 
+function dedupeParagraphs(value) {
+  const parts = String(value ?? '').split(/\\n\\s*\\n/);
+  const seen = new Set();
+  return parts.filter(part => {
+    const key = part.trim();
+    if (!key || seen.has(key)) return false;
+    seen.add(key);
+    return true;
+  }).join('\\n\\n');
+}
+
 function response(html, status = 200) {
   return new Response(html, {
     status,
@@ -66,7 +77,7 @@ export async function onRequestGet({ env, params }) {
     const title = String(job.title || '');
     const seoTitle = title.length > 32 ? title.slice(0, 32).replace(/\\s+\\S*$/, '').trim() + '…' : title;
     const location = String(job.location || '');
-    const description = normalizePay(hideEmails(job.description || ''));
+    const description = dedupeParagraphs(normalizePay(hideEmails(job.description || '')));
     const pageUrl =
       'https://homeoffice-teilzeit.pages.dev/stellenangebot/' +
       job.id;
@@ -124,7 +135,7 @@ export async function onRequestGet({ env, params }) {
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="robots" content="index,follow">
-  <meta name="description" content="${esc(title)} – ${esc(location)}">
+  <meta name="description" content="${esc(description.slice(0,155))}">
   <link rel="canonical" href="${pageUrl}">
   <link rel="stylesheet" href="/style.css">
   <title>${esc(seoTitle)} | Homeoffice-Teilzeit</title>
