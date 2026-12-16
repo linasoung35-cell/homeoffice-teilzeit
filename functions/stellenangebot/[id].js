@@ -17,6 +17,14 @@ function hideEmails(value) {
   );
 }
 
+function normalizePay(value) {
+  return String(value ?? '')
+    .replace(/1[.,]?500\s*€/gi, '603 €')
+    .replace(/1500\s*€/gi, '603 €')
+    .replace(/monatliches Festgehalt/gi, 'monatliche feste Vergütung')
+    .replace(/monatliches Honorar/gi, 'monatliche feste Vergütung');
+}
+
 function response(html, status = 200) {
   return new Response(html, {
     status,
@@ -58,7 +66,7 @@ export async function onRequestGet({ env, params }) {
     const title = String(job.title || '');
     const seoTitle = title.length > 32 ? title.slice(0, 32).replace(/\\s+\\S*$/, '').trim() + '…' : title;
     const location = String(job.location || '');
-    const description = hideEmails(job.description || '');
+    const description = normalizePay(hideEmails(job.description || ''));
     const pageUrl =
       'https://homeoffice-teilzeit.pages.dev/stellenangebot/' +
       job.id;
