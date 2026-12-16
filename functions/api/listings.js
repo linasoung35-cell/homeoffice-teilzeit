@@ -1,5 +1,17 @@
 import {json} from './_shared.js';
 
+function normalizePay(value) {
+  return String(value ?? '')
+    .replace(/1[.,]?500\s*€/gi, '603 €')
+    .replace(/1500\s*€/gi, '603 €')
+    .replace(/monatliches Festgehalt/gi, 'monatliche feste Vergütung')
+    .replace(/monatliches Honorar/gi, 'monatliche feste Vergütung');
+}
+
+function normalizeListing(row) {
+  return row ? {...row, description: normalizePay(row.description)} : row;
+}
+
 export async function onRequestGet({env}) {
   try {
     await env.DB.prepare("CREATE TABLE IF NOT EXISTS job_page_views (page_key TEXT PRIMARY KEY, views INTEGER NOT NULL DEFAULT 0)").run();
@@ -12,8 +24,8 @@ export async function onRequestGet({env}) {
     ).all();
 
     return json({
-      primary: primary || null,
-      items: results
+      primary: normalizeListing(primary),
+      items: results.map(normalizeListing)
     });
   } catch(e) {
     return json({error:'Datenbank noch nicht eingerichtet'},503);
