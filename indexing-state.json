@@ -1,1 +1,42 @@
-{}
+{
+  "https://homeoffice-teilzeit.pages.dev/stellenangebot/online-verkauf-kundenbetreuung": {
+    "url": "https://homeoffice-teilzeit.pages.dev/stellenangebot/online-verkauf-kundenbetreuung",
+    "fingerprint": "c059391f194f302787017f8776156ad28b6fec04899cd4135aee8dc348a347a2",
+    "active": true
+  },
+  "https://homeoffice-teilzeit.pages.dev/stellenangebot/online-angebotsbetreuung": {
+    "url": "https://homeoffice-teilzeit.pages.dev/stellenangebot/online-angebotsbetreuung",
+    "fingerprint": "dc1bbabc3c7a906e8477cf8c53abb3563a54a36f159e4ffa6e9ce94359fdf3f3",
+    "active": true
+  },
+  "https://homeoffice-teilzeit.pages.dev/stellenangebot/verkaufsbetreuung-flexibel": {
+    "url": "https://homeoffice-teilzeit.pages.dev/stellenangebot/verkaufsbetreuung-flexibel",
+    "fingerprint": "da09eb1dffadc9c4a67b9745112caa02d4d0180d0c17e2688775e420f62f2d89",
+    "active": true
+  },
+  "https://homeoffice-teilzeit.pages.dev/stellenangebot/9": {
+    "url": "https://homeoffice-teilzeit.pages.dev/stellenangebot/9",
+    "fingerprint": "3f372dde0c830d68a19f3c42acd18cb9454f9a1033716802879cd253056e36e2",
+    "active": true
+  },
+  "https://homeoffice-teilzeit.pages.dev/stellenangebot/8": {
+    "url": "https://homeoffice-teilzeit.pages.dev/stellenangebot/8",
+    "fingerprint": "edee889f3d2635e6601f356ff3dc8fffb1e0637504bbcc41740321f52c8e7491",
+    "active": true
+  },
+  "https://homeoffice-teilzeit.pages.dev/stellenangebot/7": {
+    "url": "https://homeoffice-teilzeit.pages.dev/stellenangebot/7",
+    "fingerprint": "9a3b79f2cb77f16666a6dab13d5068c5c80fbc5d42853e2d3f8ded338e05d241",
+    "active": true
+  },
+  "https://homeoffice-teilzeit.pages.dev/stellenangebot/6": {
+    "url": "https://homeoffice-teilzeit.pages.dev/stellenangebot/6",
+    "fingerprint": "a1391b691bbc8aff515d5a95b4c81f9820fcfd3ae9dc31928cecebdb1b1e6cd6",
+    "active": true
+  },
+  "https://homeoffice-teilzeit.pages.dev/stellenangebot/2": {
+    "url": "https://homeoffice-teilzeit.pages.dev/stellenangebot/2",
+    "fingerprint": "d0b2d1bccfbbe60f44bd90af53c5354c1e9f4a781fbfdfb4546dde73cb38b029",
+    "active": true
+  }
+}
