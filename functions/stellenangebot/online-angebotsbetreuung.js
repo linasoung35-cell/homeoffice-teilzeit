@@ -29,10 +29,10 @@ Die konkrete selbstständige Zusammenarbeit wird vertraglich geregelt.`;
 
 function normalizePay(value) {
   return String(value ?? '')
-    .replace(/1[.,]?500\\s*€/gi, '603 €')
-    .replace(/1500\\s*€/gi, '603 €')
+    .replace(/1[.,]?500\s*€/gi, '603 €')
+    .replace(/1500\s*€/gi, '603 €')
     .replace(/monatliches Pauschalhonorar/gi, 'monatliche Festvergütung')
-    .replace(/Das Pauschalhonorar und die Provision verstehen sich vor persönlichen Steuern und Abgaben\\. ?/gi, '');
+    .replace(/Das Pauschalhonorar und die Provision verstehen sich vor persönlichen Steuern und Abgaben\. ?/gi, '');
 }
 
 const esc = value => String(value ?? '').replace(/[&<>"']/g, c => ({
