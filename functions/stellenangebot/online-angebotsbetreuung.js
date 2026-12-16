@@ -22,10 +22,18 @@ Das bieten wir
 - Versand, Lagerhaltung und Logistik übernehmen wir
 
 Vergütung
-1.500 € monatliches Pauschalhonorar plus 10 % Provision für jeden erfolgreich vermittelten Verkauf.
+603 € monatliche Festvergütung plus 10 % Provision für jeden erfolgreich vermittelten Verkauf.
 
 Hinweis
-Das Pauschalhonorar und die Provision verstehen sich vor persönlichen Steuern und Abgaben. Die konkrete selbstständige Zusammenarbeit wird vertraglich geregelt.`;
+Die konkrete selbstständige Zusammenarbeit wird vertraglich geregelt.`;
+
+function normalizePay(value) {
+  return String(value ?? '')
+    .replace(/1[.,]?500\\s*€/gi, '603 €')
+    .replace(/1500\\s*€/gi, '603 €')
+    .replace(/monatliches Pauschalhonorar/gi, 'monatliche Festvergütung')
+    .replace(/Das Pauschalhonorar und die Provision verstehen sich vor persönlichen Steuern und Abgaben\\. ?/gi, '');
+}
 
 const esc = value => String(value ?? '').replace(/[&<>"']/g, c => ({
   '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'
@@ -56,11 +64,13 @@ export async function onRequestGet({env}) {
 
     if (!job) throw new Error('Anzeige nicht gefunden');
 
+    const description = normalizePay(job.description);
+
     const schema = {
       '@context':'https://schema.org',
       '@type':'JobPosting',
       title:job.title,
-      description:job.description,
+      description,
       datePosted:'2026-12-03',
       dateModified:String(job.updated_at || '').slice(0,10) || '2026-12-03',
       employmentType:'CONTRACTOR',
@@ -73,7 +83,7 @@ export async function onRequestGet({env}) {
     const html = `<!doctype html>
 <html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="index,follow"><title>${esc(job.title.length > 35 ? job.title.slice(0, 34).replace(/\s+\S*$/, '').trim() + '…' : job.title)} | Homeoffice-Teilzeit</title>
-<meta name="description" content="${esc(job.description.slice(0,155))}">
+<meta name="description" content="${esc(description.slice(0,155))}">
 <link rel="canonical" href="https://homeoffice-teilzeit.pages.dev/stellenangebot/online-angebotsbetreuung">
 <script type="application/ld+json">${JSON.stringify(schema).replace(/</g,'\\u003c')}</script>
 <style>
@@ -88,7 +98,7 @@ h1{line-height:1.25} .meta{color:#555} .job-description{white-space:pre-wrap;ove
 <p class="meta">${esc(job.category)} · 100 % Homeoffice · ${esc(job.location)} · Selbstständige Tätigkeit auf Honorarbasis</p>
 <h1>${esc(job.title)}</h1>
 <p class="meta">Zuletzt aktualisiert am ${esc(new Date(String(job.updated_at || '2026-12-03').replace(' ','T')+'Z').toLocaleDateString('de-DE'))}</p>
-<div class="job-description">${esc(job.description)}</div>
+<div class="job-description">${esc(description)}</div>
 <p>Interesse? Nutze bitte das <a href="/#job-contact">Kontaktformular auf unserer Website</a>.</p>
 </main>
 <div class="counter">Aufrufe dieser Stellenanzeige: <strong id="view-count">…</strong></div>
