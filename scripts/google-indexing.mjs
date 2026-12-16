@@ -12,10 +12,10 @@ const auth = new GoogleAuth({
 const client = await auth.getClient();
 
 function canonicalFrom(html, fallback) {
-  const tags = html.match(/<link\\b[^>]*>/gi) || [];
+  const tags = html.match(/<link\b[^>]*>/gi) || [];
   for (const tag of tags) {
-    if (!/\\brel=["']canonical["']/i.test(tag)) continue;
-    const href = tag.match(/\\bhref=["']([^"']+)["']/i)?.[1];
+    if (!/\brel=["']canonical["']/i.test(tag)) continue;
+    const href = tag.match(/\bhref=["']([^"']+)["']/i)?.[1];
     if (href) return new URL(href, fallback).href;
   }
   return fallback;
@@ -23,7 +23,7 @@ function canonicalFrom(html, fallback) {
 
 function jobPostingsFrom(html) {
   const found = [];
-  const scripts = html.matchAll(/<script\\b[^>]*type=["']application\\/ld\\+json["'][^>]*>([\\s\\S]*?)<\\/script>/gi);
+  const scripts = html.matchAll(/<script\b[^>]*type=["']application\/ld\+json["'][^>]*>([\s\S]*?)<\/script>/gi);
   for (const match of scripts) {
     try {
       const parsed = JSON.parse(match[1]);
@@ -66,7 +66,7 @@ async function notify(url, type) {
 const sitemapResponse = await fetch(SITEMAP_URL, { headers: { accept: "application/xml,text/xml" } });
 if (!sitemapResponse.ok) throw new Error(`Sitemap returned HTTP ${sitemapResponse.status}`);
 const sitemap = await sitemapResponse.text();
-const sitemapUrls = [...sitemap.matchAll(/<loc>\\s*([\\s\\S]*?)\\s*<\\/loc>/gi)]
+const sitemapUrls = [...sitemap.matchAll(/<loc>\s*([\s\S]*?)\s*<\/loc>/gi)]
   .map(match => match[1].trim().replace(/&amp;/g, "&"))
   .filter(Boolean);
 if (!sitemapUrls.length) throw new Error("The live sitemap contains no <loc> URLs.");
@@ -78,9 +78,8 @@ const active = new Map();
 let pagesChecked = 0, postingsFound = 0, updated = 0, unchanged = 0, deleted = 0, failed = 0, skipped = 0;
 
 for (const sitemapUrl of sitemapUrls) {
-  let response;
   try {
-    response = await fetch(sitemapUrl, { redirect: "follow", headers: { accept: "text/html" } });
+    const response = await fetch(sitemapUrl, { redirect: "follow", headers: { accept: "text/html" } });
     if (!response.ok) throw new Error(`page returned HTTP ${response.status}`);
     const html = await response.text();
     pagesChecked++;
@@ -138,6 +137,6 @@ for (const old of Object.values(previous)) {
   }
 }
 
-await writeFile(STATE_PATH, JSON.stringify(next, null, 2) + "\\n");
+await writeFile(STATE_PATH, JSON.stringify(next, null, 2) + "\n");
 console.log(`Finished. Sitemap URLs: ${sitemapUrls.length}; pages checked: ${pagesChecked}; JobPosting records: ${postingsFound}; URL_UPDATED accepted: ${updated}; URL_DELETED accepted: ${deleted}; unchanged: ${unchanged}; skipped: ${skipped}; failures: ${failed}.`);
 if (failed > 0) process.exitCode = 1;
