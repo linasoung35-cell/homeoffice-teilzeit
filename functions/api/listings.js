@@ -4,7 +4,8 @@ function normalizePay(value) {
   return String(value ?? '')
     .replace(/1[.,]?500\s*€/gi, '603 €')
     .replace(/1500\s*€/gi, '603 €')
-    .replace(/monatliches Festgehalt/gi, 'monatliche feste Vergütung')
+    .replace(/monatliches Netto-Festgehalt/gi, 'monatliche Festvergütung')
+    .replace(/monatliches Festgehalt/gi, 'monatliche Festvergütung')
     .replace(/monatliches Honorar/gi, 'monatliche feste Vergütung');
 }
 
