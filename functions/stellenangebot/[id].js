@@ -75,7 +75,7 @@ export async function onRequestGet({ env, params }) {
     }
 
     const title = String(job.title || '');
-    const seoTitle = title.length > 32 ? title.slice(0, 32).replace(/\s+\S*$/, '').trim() + '…' : title;
+    const seoTitle = title;
     const location = String(job.location || '');
     const expandedDescription = ({
       7: `Unterstützung beim digitalen Verkauf ausgewählter Haushalts- und Alltagsprodukte. Du beantwortest schriftliche Produktanfragen, gibst bereitgestellte Informationen weiter und begleitest Interessenten bei ihrer Kaufentscheidung. Produktinformationen, Preise, Bilder und Vorlagen werden bereitgestellt. Die Tätigkeit erfolgt vollständig im Homeoffice, deutschlandweit und mit flexibler Zeiteinteilung. Keine Telefonate und keine Kaltakquise; Versand, Lagerhaltung und Logistik übernehmen wir.
