@@ -75,7 +75,13 @@ export async function onRequestGet({ env, params }) {
     }
 
     const title = String(job.title || '');
-    const seoTitle = title;
+    const seoTitle = ({
+      2: 'Online-Verkauf im Homeoffice',
+      6: 'Kundenservice im Homeoffice',
+      7: 'Online-Verkauf und Kundenbetreuung',
+      8: 'Digitale Auftragsbearbeitung im Homeoffice',
+      9: 'Produktrecherche und Angebotsvergleich'
+    })[id] || title;
     const location = String(job.location || '');
     const expandedDescription = ({
       7: `Für die Unterstützung im digitalen Verkauf werden eingehende schriftliche Anfragen zu ausgewählten Haushalts- und Alltagsprodukten bearbeitet. Du nutzt die bereitgestellten Produktinformationen, Preise, Bilder und Textvorlagen, um Interessenten verständlich über die angebotenen Artikel zu informieren. Du beantwortest Nachrichten, greifst offene Produktfragen auf und begleitest Interessenten im schriftlichen Austausch bis zu ihrer Kaufentscheidung. Dabei ist eine sorgfältige und freundliche Kommunikation wichtig.
