@@ -118,3 +118,4 @@ fetch('/api/visitor-count?page=verkaufsbetreuung-flexibel',{cache:'no-store'})
     });
   }
 }
+// SEO-Titel bleiben bewusst getrennt vom sichtbaren Anzeigentitel.
