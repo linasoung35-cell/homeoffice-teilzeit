@@ -73,6 +73,9 @@ if (!sitemapUrls.length) throw new Error("The live sitemap contains no <loc> URL
 
 let previous = {};
 try { previous = JSON.parse(await readFile(STATE_PATH, "utf8")); } catch {}
+let forceSubmit = false;
+try { await readFile("force-indexing-once.txt", "utf8"); forceSubmit = true; } catch {}
+if (forceSubmit) console.log("One-time forced refresh enabled: notifying Google for every canonical JobPosting URL.");
 const next = {};
 const active = new Map();
 let pagesChecked = 0, postingsFound = 0, updated = 0, unchanged = 0, deleted = 0, failed = 0, skipped = 0;
@@ -109,7 +112,7 @@ for (const sitemapUrl of sitemapUrls) {
 
 for (const [url, current] of active) {
   const old = previous[url] || Object.values(previous).find(item => item?.url === url);
-  if (old?.active && old.fingerprint === current.fingerprint) {
+  if (!forceSubmit && old?.active && old.fingerprint === current.fingerprint) {
     next[url] = current;
     unchanged++;
     continue;
