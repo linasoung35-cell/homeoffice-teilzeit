@@ -75,12 +75,21 @@ export async function onRequestGet({ env, params }) {
     }
 
     const title = String(job.title || '');
-    const seoTitle = title.length > 32 ? title.slice(0, 32).replace(/\\s+\\S*$/, '').trim() + '…' : title;
+    const seoTitle = title.length > 32 ? title.slice(0, 32).replace(/\s+\S*$/, '').trim() + '…' : title;
     const location = String(job.location || '');
     const expandedDescription = ({
-      7: 'Unterstützung beim digitalen Verkauf ausgewählter Haushalts- und Alltagsprodukte. Du beantwortest schriftliche Produktanfragen, gibst bereitgestellte Informationen weiter und begleitest Interessenten bei ihrer Kaufentscheidung. Produktinformationen, Preise, Bilder und Vorlagen werden bereitgestellt. Die Tätigkeit erfolgt vollständig im Homeoffice, deutschlandweit und mit flexibler Zeiteinteilung. Keine Telefonate und keine Kaltakquise; Versand, Lagerhaltung und Logistik übernehmen wir.\\n\\nVergütung\\n603 € monatliche Festvergütung plus 10 % Verkaufsprovision.',
-      8: 'Unterstützung bei der digitalen Auftragsbearbeitung. Du strukturierst eingehende Bestellinformationen und schriftliche Kundenanfragen, prüfst Angaben auf Vollständigkeit, dokumentierst offene Punkte und leitest Anliegen bei Bedarf weiter. Vorlagen und erforderliche Informationen werden bereitgestellt. Die Tätigkeit erfolgt vollständig im Homeoffice mit flexibler Zeiteinteilung. Keine Lagerarbeit, kein Verpacken und kein Versand.\\n\\nVergütung\\n603 € monatliche Festvergütung plus 10 % Provision.',
-      9: 'Unterstützung bei der Produktrecherche und beim Angebotsvergleich. Du sammelst öffentlich verfügbare Produktinformationen, vergleichst Eigenschaften und hältst relevante Angebotsdetails anhand bereitgestellter Vorlagen fest. Die Tätigkeit erfolgt vollständig im Homeoffice mit flexibler Zeiteinteilung. Die benötigten Vorlagen und Informationen werden bereitgestellt.\\n\\nVergütung\\n603 € monatliche Festvergütung plus 10 % Provision.'
+      7: `Unterstützung beim digitalen Verkauf ausgewählter Haushalts- und Alltagsprodukte. Du beantwortest schriftliche Produktanfragen, gibst bereitgestellte Informationen weiter und begleitest Interessenten bei ihrer Kaufentscheidung. Produktinformationen, Preise, Bilder und Vorlagen werden bereitgestellt. Die Tätigkeit erfolgt vollständig im Homeoffice, deutschlandweit und mit flexibler Zeiteinteilung. Keine Telefonate und keine Kaltakquise; Versand, Lagerhaltung und Logistik übernehmen wir.
+
+Vergütung
+603 € monatliche Festvergütung plus 10 % Verkaufsprovision.`,
+      8: `Unterstützung bei der digitalen Auftragsbearbeitung. Du strukturierst eingehende Bestellinformationen und schriftliche Kundenanfragen, prüfst Angaben auf Vollständigkeit, dokumentierst offene Punkte und leitest Anliegen bei Bedarf weiter. Vorlagen und erforderliche Informationen werden bereitgestellt. Die Tätigkeit erfolgt vollständig im Homeoffice mit flexibler Zeiteinteilung. Keine Lagerarbeit, kein Verpacken und kein Versand.
+
+Vergütung
+603 € monatliche Festvergütung plus 10 % Provision.`,
+      9: `Unterstützung bei der Produktrecherche und beim Angebotsvergleich. Du sammelst öffentlich verfügbare Produktinformationen, vergleichst Eigenschaften und hältst relevante Angebotsdetails anhand bereitgestellter Vorlagen fest. Die Tätigkeit erfolgt vollständig im Homeoffice mit flexibler Zeiteinteilung. Die benötigten Vorlagen und Informationen werden bereitgestellt.
+
+Vergütung
+603 € monatliche Festvergütung plus 10 % Provision.`
     })[id] || job.description || '';
     const description = dedupeParagraphs(normalizePay(hideEmails(expandedDescription)));
     const pageUrl =
