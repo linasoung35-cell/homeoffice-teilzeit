@@ -289,10 +289,10 @@ function contactForm(subject){
 }
 
 function renderMainDescription(value){
-  const blocks = String(value || '').trim().split(/\\n\\s*\\n/);
+  const blocks = String(value || '').trim().split(/\n\s*\n/);
   const headings = new Set(['Über mich','Ihre Aufgaben','Ihre Vergütung','Das bieten wir','Ihre Vorteile','Das sollten Sie mitbringen','Interesse geweckt?','Wichtig']);
   return blocks.map(block => {
-    const lines = block.split('\\n').map(x => x.trim()).filter(Boolean);
+    const lines = block.split('\n').map(x => x.trim()).filter(Boolean);
     if (!lines.length) return '';
     const first = lines[0].replace(/:$/, '');
     if (headings.has(first)) {
