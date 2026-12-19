@@ -1,1 +1,0 @@
-Force one URL_UPDATED notification for every canonical JobPosting URL on the next indexing workflow run.
