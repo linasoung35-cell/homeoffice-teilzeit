@@ -31,6 +31,9 @@ Das Pauschalhonorar und die Provision verstehen sich vor persönlichen Steuern u
 
 
 const SECOND_FIXED_SLUG = 'verkaufsbetreuung-flexibel';
+const THIRD_FIXED_SLUG = 'online-verkauf-kundenbetreuung';
+const THIRD_FIXED_TITLE = 'Mitarbeiterin im Homeoffice – Online-Verkauf und Kundenbetreuung';
+const THIRD_FIXED_DESCRIPTION = "Zur Unterstützung meines bestehenden Einzelhandels- und Online-Geschäfts suche ich eine zuverlässige Mitarbeiterin für den Online-Verkauf und die schriftliche Kundenbetreuung.\n\nÜber mich\nIch habe mir eine Community mit über 60.000 Followern aufgebaut und suche Unterstützung für die weitere Entwicklung meines Online-Geschäfts.\n\nIhre Aufgaben\n- Verkaufsanzeigen mit bereitgestellten Vorlagen erstellen und veröffentlichen\n- Kundenanfragen schriftlich beantworten\n- Interessentinnen bei Produktfragen unterstützen\n- Nachrichten bearbeiten und Kaufinteressentinnen begleiten\n\nDas bieten wir\n- 100 % Homeoffice – deutschlandweit\n- Flexible Zeiteinteilung\n- Keine festen täglichen Arbeitszeiten und keine festgelegte Mindeststundenzahl\n- Keine Telefonate oder Kaltakquise\n- Texte, Produktbilder, Preise und Informationen werden bereitgestellt\n- Versand und Logistik übernehme ich\n- Keine Investitions- oder Einstiegskosten\n- Quereinsteigerinnen willkommen\n\nIhre Vergütung\n- 603 € monatliche Festvergütung\n- Zusätzlich 10 % Provision pro erfolgreich abgeschlossenem Verkauf\n- 300 € Sonderbonus bei drei erfolgreich abgeschlossenen Thermomix-TM7-Verkäufen\n\nDas sollten Sie mitbringen\n- Mindestens 18 Jahre alt\n- Gute Deutschkenntnisse\n- Zuverlässige und sorgfältige Arbeitsweise\n- Smartphone, Tablet oder Computer mit Internetzugang\n\nKeine Vorkenntnisse erforderlich. Eine langfristige Zusammenarbeit ist erwünscht.";
 const SECOND_FIXED_TITLE = 'Mitarbeiter/in (m/w/d) für Verkaufsbetreuung – 100 % Homeoffice';
 const SECOND_FIXED_DESCRIPTION = `Kurzbeschreibung
 Wir suchen zuverlässige Unterstützung für die schriftliche Verkaufsbetreuung unseres Online-Handels. Sie begleiten Interessenten bei Produktfragen, beantworten Nachrichten und unterstützen bei der Kaufabwicklung – vollständig im Homeoffice.
@@ -92,6 +95,17 @@ async function ensureFixedListing(env) {
       SECOND_FIXED_DESCRIPTION,
       'lina.soung35@gmail.com'
     ).run();
+
+  await env.DB.prepare(`INSERT OR IGNORE INTO fixed_job_pages
+    (slug,title,category,location,description,email)
+    VALUES (?,?,?,?,?,?)`).bind(
+      THIRD_FIXED_SLUG,
+      THIRD_FIXED_TITLE,
+      'Stellenangebot',
+      'Deutschlandweit',
+      THIRD_FIXED_DESCRIPTION,
+      'lina.soung35@gmail.com'
+    ).run();
 }
 
 export async function onRequestGet({request,env}) {
@@ -108,8 +122,8 @@ export async function onRequestGet({request,env}) {
     ).all();
 
     const {results:fixedRows=[]} = await env.DB.prepare(
-      "SELECT slug,title,category,location,description,email FROM fixed_job_pages WHERE slug IN (?,?) ORDER BY slug"
-    ).bind(FIXED_SLUG,SECOND_FIXED_SLUG).all();
+      "SELECT slug,title,category,location,description,email FROM fixed_job_pages WHERE slug IN (?,?,?) ORDER BY slug"
+    ).bind(FIXED_SLUG,SECOND_FIXED_SLUG,THIRD_FIXED_SLUG).all();
 
     const fixedItems = await Promise.all(fixedRows.map(async fixed => {
       const viewRow = await env.DB.prepare(
