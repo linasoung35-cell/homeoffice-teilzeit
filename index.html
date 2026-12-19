@@ -288,8 +288,47 @@ function contactForm(subject){
   `;
 }
 
+function renderMainDescription(value){
+  const blocks = String(value || '').trim().split(/\\n\\s*\\n/);
+  const headings = new Set(['Über mich','Ihre Aufgaben','Ihre Vergütung','Das bieten wir','Ihre Vorteile','Das sollten Sie mitbringen','Interesse geweckt?','Wichtig']);
+  return blocks.map(block => {
+    const lines = block.split('\\n').map(x => x.trim()).filter(Boolean);
+    if (!lines.length) return '';
+    const first = lines[0].replace(/:$/, '');
+    if (headings.has(first)) {
+      const rest = lines.slice(1);
+      if (rest.length && rest.every(x => x.startsWith('- '))) {
+        return '<h3>'+esc(first)+'</h3><ul>'+rest.map(x=>'<li>'+esc(x.slice(2))+'</li>').join('')+'</ul>';
+      }
+      return '<h3>'+esc(first)+'</h3>'+rest.map(x=>'<p>'+esc(x)+'</p>').join('');
+    }
+    if (lines.every(x => x.startsWith('- '))) {
+      return '<ul>'+lines.map(x=>'<li>'+esc(x.slice(2))+'</li>').join('')+'</ul>';
+    }
+    return lines.map(x=>'<p>'+esc(x)+'</p>').join('');
+  }).join('');
+}
+
+async function syncMainListing(){
+  try {
+    const response = await fetch('/api/fixed-job?slug=online-verkauf-kundenbetreuung',{cache:'no-store'});
+    if (!response.ok) return;
+    const item = await response.json();
+    if (!item || !item.description) return;
+    const article = document.querySelector('.job-detail');
+    const counter = article.querySelector('.job-view-counter');
+    const counterHtml = counter ? counter.outerHTML : '<p class="job-view-counter">Aufrufe dieser Hauptanzeige: <strong id="primaryViewCount">…</strong></p>';
+    article.innerHTML = renderMainDescription(item.description) + counterHtml + '<div id="job-contact"></div>';
+    document.querySelector('.section-heading h2').textContent = item.title;
+    document.getElementById('job-contact').innerHTML = contactForm('Bewerbung – ' + item.title);
+  } catch (e) {
+    // Die vorhandene statische Anzeige bleibt als Fallback sichtbar.
+  }
+}
+
 document.getElementById('job-contact').innerHTML =
   contactForm('Bewerbung – Online-Verkauf im Homeoffice');
+syncMainListing();
 
 fetch('/api/visitor-count?page=primary',{cache:'no-store'}).then(r=>r.ok?r.json():Promise.reject()).then(d=>{document.getElementById('primaryViewCount').textContent=Number(d.count).toLocaleString('de-DE')}).catch(()=>{document.getElementById('primaryViewCount').textContent='–'});
 
