@@ -21,7 +21,7 @@ export async function onRequestPost({request,env}) {
     let url;
     if (rawId.startsWith('fixed:')) {
       const slug = rawId.slice(6);
-      if (!['online-angebotsbetreuung','verkaufsbetreuung-flexibel'].includes(slug)) return json({error:'Ungültige Anzeige'},400);
+      if (!['online-angebotsbetreuung','verkaufsbetreuung-flexibel','online-verkauf-kundenbetreuung'].includes(slug)) return json({error:'Ungültige Anzeige'},400);
       const result = await env.DB.prepare("UPDATE fixed_job_pages SET updated_at=datetime('now') WHERE slug=?").bind(slug).run();
       if (!result.meta?.changes) return json({error:'Anzeige nicht gefunden'},404);
       url = `${SITE}/stellenangebot/${slug}`;
