@@ -331,68 +331,6 @@ async function syncMainListing(){
     article.innerHTML = renderMainDescription(item.description) + counterHtml + '<div id="job-contact"></div>';
     document.querySelector('.section-heading h2').textContent = item.title;
     document.getElementById('job-contact').innerHTML = contactForm('Bewerbung – ' + item.title);
-    // Eigentümerfunktionen nur nach erfolgreicher Admin-Sitzungsprüfung anzeigen.
-    try {
-      const auth = await fetch('/api/admin/listings',{cache:'no-store',credentials:'same-origin'});
-      if (auth.ok) {
-        const tools = document.createElement('section');
-        tools.className = 'owner-tools';
-        tools.innerHTML = `
-          <strong>Verwaltung der Hauptanzeige</strong>
-          <div class="owner-tools-actions">
-            <button type="button" class="secondary" id="primary-refresh-button">Anzeige aktualisieren</button>
-            <button type="button" id="primary-edit-toggle">Anzeige bearbeiten</button>
-          </div>
-          <form class="owner-edit-form" id="primary-edit-form" hidden>
-            <label>Anzeigentitel<input name="title" required maxlength="150"></label>
-            <label>Kategorie<input name="category" required maxlength="100"></label>
-            <label>Ort / Region<input name="location" required maxlength="100"></label>
-            <label>Kontakt-E-Mail<input name="email" type="email" required maxlength="254"></label>
-            <label>Beschreibung<textarea name="description" required minlength="20" maxlength="5000"></textarea></label>
-            <div class="owner-tools-actions"><button type="submit">Änderungen speichern</button><button type="button" class="secondary" id="primary-edit-cancel">Abbrechen</button></div>
-          </form>
-          <p class="owner-tools-status" id="primary-owner-status" role="status" aria-live="polite"></p>
-        `;
-        article.appendChild(tools);
-        const form = tools.querySelector('#primary-edit-form');
-        form.elements.title.value = item.title || '';
-        form.elements.category.value = item.category || 'Stellenangebot';
-        form.elements.location.value = item.location || 'Deutschlandweit';
-        form.elements.email.value = item.email || '';
-        form.elements.description.value = item.description || '';
-        const status = tools.querySelector('#primary-owner-status');
-        tools.querySelector('#primary-edit-toggle').addEventListener('click',()=>{form.hidden=!form.hidden;});
-        tools.querySelector('#primary-edit-cancel').addEventListener('click',()=>{form.hidden=true;});
-        tools.querySelector('#primary-refresh-button').addEventListener('click',async()=>{
-          const button=tools.querySelector('#primary-refresh-button');
-          button.disabled=true; status.textContent='Anzeige wird aktualisiert …';
-          try {
-            const response=await fetch('/api/admin/refresh',{method:'POST',credentials:'same-origin',headers:{'Content-Type':'application/json'},body:JSON.stringify({id:'fixed:online-verkauf-kundenbetreuung'})});
-            const data=await response.json();
-            if(!response.ok) throw new Error(data.error||'Aktualisierung fehlgeschlagen.');
-            status.textContent='Die Anzeige wurde aktualisiert.';
-          } catch(error) { status.textContent=error.message||'Fehler beim Aktualisieren.'; }
-          finally { button.disabled=false; }
-        });
-        form.addEventListener('submit',async event=>{
-          event.preventDefault();
-          const button=form.querySelector('button[type="submit"]');
-          button.disabled=true; status.textContent='Änderungen werden gespeichert …';
-          const body=Object.fromEntries(new FormData(form).entries());
-          body.id='fixed:online-verkauf-kundenbetreuung';
-          try {
-            const response=await fetch('/api/admin/edit',{method:'POST',credentials:'same-origin',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});
-            const data=await response.json();
-            if(!response.ok) throw new Error(data.error||'Speichern fehlgeschlagen.');
-            status.textContent='Anzeige gespeichert. Die Seite wird aktualisiert …';
-            window.location.reload();
-          } catch(error) { status.textContent=error.message||'Fehler beim Speichern.'; }
-          finally { button.disabled=false; }
-        });
-      }
-    } catch (e) {
-      // Ohne gültige Admin-Sitzung bleiben die Verwaltungsfunktionen verborgen.
-    }
   } catch (e) {
     // Die vorhandene statische Anzeige bleibt als Fallback sichtbar.
   }
