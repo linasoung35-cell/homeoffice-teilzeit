@@ -38,6 +38,16 @@
     .listing-form button{width:max-content;padding:12px 18px;border:0;border-radius:8px;cursor:pointer}
     .listing-form .hp-field{position:absolute!important;left:-5000px!important;width:1px!important;height:1px!important;overflow:hidden!important}
     .job-view-counter{margin-top:16px;padding-top:10px;border-top:1px solid #e5dfd2;color:#687382;font-size:13px}.public-listing{margin:0 0 20px;padding:18px;border:1px solid #e5dfd2;border-radius:10px;background:#fff}
+    .owner-tools{margin:18px 0;padding:16px;border:1px dashed #b58b42;border-radius:10px;background:#fffaf0}
+    .owner-tools-actions{display:flex;flex-wrap:wrap;gap:10px}
+    .owner-tools button{padding:11px 15px;border:0;border-radius:8px;background:#26364a;color:#fff;font:inherit;cursor:pointer}
+    .owner-tools button.secondary{background:#9a7435}
+    .owner-edit-form{display:grid;gap:12px;margin-top:16px}
+    .owner-edit-form label{display:grid;gap:6px;font-weight:600}
+    .owner-edit-form input,.owner-edit-form textarea,.owner-edit-form select{width:100%;box-sizing:border-box;padding:11px;border:1px solid #d7d2c8;border-radius:8px;font:inherit;background:#fff}
+    .owner-edit-form textarea{min-height:220px}
+    .owner-tools-status{margin:10px 0 0;font-size:14px}
+
     @media(max-width:600px){
       .job-detail{margin:16px 12px;padding:18px}
       .contact-form{padding:16px}
@@ -321,6 +331,68 @@ async function syncMainListing(){
     article.innerHTML = renderMainDescription(item.description) + counterHtml + '<div id="job-contact"></div>';
     document.querySelector('.section-heading h2').textContent = item.title;
     document.getElementById('job-contact').innerHTML = contactForm('Bewerbung – ' + item.title);
+    // Eigentümerfunktionen nur nach erfolgreicher Admin-Sitzungsprüfung anzeigen.
+    try {
+      const auth = await fetch('/api/admin/listings',{cache:'no-store',credentials:'same-origin'});
+      if (auth.ok) {
+        const tools = document.createElement('section');
+        tools.className = 'owner-tools';
+        tools.innerHTML = `
+          <strong>Verwaltung der Hauptanzeige</strong>
+          <div class="owner-tools-actions">
+            <button type="button" class="secondary" id="primary-refresh-button">Anzeige aktualisieren</button>
+            <button type="button" id="primary-edit-toggle">Anzeige bearbeiten</button>
+          </div>
+          <form class="owner-edit-form" id="primary-edit-form" hidden>
+            <label>Anzeigentitel<input name="title" required maxlength="150"></label>
+            <label>Kategorie<input name="category" required maxlength="100"></label>
+            <label>Ort / Region<input name="location" required maxlength="100"></label>
+            <label>Kontakt-E-Mail<input name="email" type="email" required maxlength="254"></label>
+            <label>Beschreibung<textarea name="description" required minlength="20" maxlength="5000"></textarea></label>
+            <div class="owner-tools-actions"><button type="submit">Änderungen speichern</button><button type="button" class="secondary" id="primary-edit-cancel">Abbrechen</button></div>
+          </form>
+          <p class="owner-tools-status" id="primary-owner-status" role="status" aria-live="polite"></p>
+        `;
+        article.appendChild(tools);
+        const form = tools.querySelector('#primary-edit-form');
+        form.elements.title.value = item.title || '';
+        form.elements.category.value = item.category || 'Stellenangebot';
+        form.elements.location.value = item.location || 'Deutschlandweit';
+        form.elements.email.value = item.email || '';
+        form.elements.description.value = item.description || '';
+        const status = tools.querySelector('#primary-owner-status');
+        tools.querySelector('#primary-edit-toggle').addEventListener('click',()=>{form.hidden=!form.hidden;});
+        tools.querySelector('#primary-edit-cancel').addEventListener('click',()=>{form.hidden=true;});
+        tools.querySelector('#primary-refresh-button').addEventListener('click',async()=>{
+          const button=tools.querySelector('#primary-refresh-button');
+          button.disabled=true; status.textContent='Anzeige wird aktualisiert …';
+          try {
+            const response=await fetch('/api/admin/refresh',{method:'POST',credentials:'same-origin',headers:{'Content-Type':'application/json'},body:JSON.stringify({id:'fixed:online-verkauf-kundenbetreuung'})});
+            const data=await response.json();
+            if(!response.ok) throw new Error(data.error||'Aktualisierung fehlgeschlagen.');
+            status.textContent='Die Anzeige wurde aktualisiert.';
+          } catch(error) { status.textContent=error.message||'Fehler beim Aktualisieren.'; }
+          finally { button.disabled=false; }
+        });
+        form.addEventListener('submit',async event=>{
+          event.preventDefault();
+          const button=form.querySelector('button[type="submit"]');
+          button.disabled=true; status.textContent='Änderungen werden gespeichert …';
+          const body=Object.fromEntries(new FormData(form).entries());
+          body.id='fixed:online-verkauf-kundenbetreuung';
+          try {
+            const response=await fetch('/api/admin/edit',{method:'POST',credentials:'same-origin',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});
+            const data=await response.json();
+            if(!response.ok) throw new Error(data.error||'Speichern fehlgeschlagen.');
+            status.textContent='Anzeige gespeichert. Die Seite wird aktualisiert …';
+            window.location.reload();
+          } catch(error) { status.textContent=error.message||'Fehler beim Speichern.'; }
+          finally { button.disabled=false; }
+        });
+      }
+    } catch (e) {
+      // Ohne gültige Admin-Sitzung bleiben die Verwaltungsfunktionen verborgen.
+    }
   } catch (e) {
     // Die vorhandene statische Anzeige bleibt als Fallback sichtbar.
   }
