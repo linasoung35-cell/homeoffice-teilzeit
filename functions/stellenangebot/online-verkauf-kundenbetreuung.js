@@ -20,8 +20,38 @@ export async function onRequestGet({env}) {
   const description = editable?.description || DEFAULT_DESCRIPTION;
   const category = editable?.category || 'Stellenangebot';
   const location = editable?.location || 'Deutschlandweit';
+  const postedDate = String(editable?.updated_at || new Date().toISOString()).slice(0, 10);
+  const jobPosting = {
+    "@context": "https://schema.org",
+    "@type": "JobPosting",
+    "title": title,
+    "description": description,
+    "datePosted": /^\\d{4}-\\d{2}-\\d{2}$/.test(postedDate) ? postedDate : new Date().toISOString().slice(0, 10),
+    "employmentType": "PART_TIME",
+    "hiringOrganization": {
+      "@type": "Organization",
+      "name": "Homeoffice-Teilzeit",
+      "sameAs": "https://homeoffice-teilzeit.pages.dev/"
+    },
+    "jobLocationType": "TELECOMMUTE",
+    "applicantLocationRequirements": {
+      "@type": "Country",
+      "name": "Germany"
+    },
+    "baseSalary": {
+      "@type": "MonetaryAmount",
+      "currency": "EUR",
+      "value": {
+        "@type": "QuantitativeValue",
+        "value": 603,
+        "unitText": "MONTH"
+      }
+    },
+    "directApply": true
+  };
+  const schema = JSON.stringify(jobPosting).replace(/</g, '\\\\u003c');
   const html = `<!doctype html>
-<html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="index,follow"><meta name="description" content="${esc(title)} – 100 % Homeoffice deutschlandweit."><link rel="canonical" href="${PAGE_URL}"><link rel="stylesheet" href="/style.css"><title>${esc(title)} | Homeoffice-Teilzeit</title></head>
+<html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="index,follow"><meta name="description" content="${esc(title)} – 100 % Homeoffice deutschlandweit."><link rel="canonical" href="${PAGE_URL}"><link rel="stylesheet" href="/style.css"><title>${esc(title)} | Homeoffice-Teilzeit</title><script type="application/ld+json">${schema}</script></head>
 <body><main style="max-width:850px;margin:35px auto;padding:20px"><a href="/">← Zur Startseite</a><article style="background:white;border:1px solid #ddd;border-radius:14px;padding:24px"><p><strong>Aktuelles Stellenangebot · 100 % Homeoffice · Deutschlandweit</strong></p><h1>${esc(title)}</h1><p><strong>${esc(category)} · ${esc(location)}</strong></p><div style="line-height:1.7">${esc(description).replace(/\r?\n/g, '<br>')}</div><h2>Jetzt bewerben</h2>
 <form id="application-form" method="POST" action="https://api.web3forms.com/submit"><input type="hidden" name="access_key" value="${ACCESS_KEY}"><input type="hidden" name="subject" value="Bewerbung – Online-Verkauf im Homeoffice"><label>Name *<input name="name" required maxlength="120"></label><label>E-Mail-Adresse *<input name="email" type="email" required maxlength="254"></label><label>Nachricht *<textarea name="message" required maxlength="5000"></textarea></label><button type="submit">Bewerbung senden</button></form></article></main></body></html>`;
   return new Response(html,{headers:{'Content-Type':'text/html; charset=UTF-8','Cache-Control':'no-store','X-Content-Type-Options':'nosniff'}});
