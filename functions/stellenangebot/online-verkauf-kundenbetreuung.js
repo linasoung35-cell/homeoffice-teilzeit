@@ -26,7 +26,7 @@ export async function onRequestGet({env}) {
     "@type": "JobPosting",
     "title": title,
     "description": description,
-    "datePosted": /^\\d{4}-\\d{2}-\\d{2}$/.test(postedDate) ? postedDate : new Date().toISOString().slice(0, 10),
+    "datePosted": /^\d{4}-\d{2}-\d{2}$/.test(postedDate) ? postedDate : new Date().toISOString().slice(0, 10),
     "employmentType": "PART_TIME",
     "hiringOrganization": {
       "@type": "Organization",
