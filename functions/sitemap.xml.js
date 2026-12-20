@@ -19,13 +19,28 @@ export async function onRequestGet({ env }) {
     }
   }
 
+  let mainListingLastmod = '';
+  if (env.DB) {
+    try {
+      const fixed = await env.DB.prepare(
+        "SELECT updated_at FROM fixed_job_pages WHERE slug = ?"
+      ).bind('online-verkauf-kundenbetreuung').first();
+      const rawDate = String(fixed?.updated_at || '').slice(0, 10);
+      if (/^\\d{4}-\\d{2}-\\d{2}$/.test(rawDate)) {
+        mainListingLastmod = '<lastmod>' + rawDate + '</lastmod>';
+      }
+    } catch (error) {
+      // The fixed listing remains in the sitemap without lastmod if D1 is unavailable.
+    }
+  }
+
   const fixedUrls = [
-    baseUrl + '/',
-        baseUrl + '/stellenangebot/online-verkauf-kundenbetreuung',
-    baseUrl + '/stellenangebot/online-angebotsbetreuung',
-    baseUrl + '/stellenangebot/verkaufsbetreuung-flexibel'
+    { loc: baseUrl + '/', lastmod: '' },
+    { loc: baseUrl + '/stellenangebot/online-verkauf-kundenbetreuung', lastmod: mainListingLastmod },
+    { loc: baseUrl + '/stellenangebot/online-angebotsbetreuung', lastmod: '' },
+    { loc: baseUrl + '/stellenangebot/verkaufsbetreuung-flexibel', lastmod: '' }
   ];
-  const entries = fixedUrls.map(loc => '<url><loc>' + loc + '</loc></url>');
+  const entries = fixedUrls.map(item => '<url><loc>' + item.loc + '</loc>' + item.lastmod + '</url>');
 
   for (const job of results) {
     const id = Number(job.id);
