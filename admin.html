@@ -131,6 +131,14 @@
       </div>
 
       <p id="resultCount"></p>
+      <section id="mainListingTools" class="admin-card" hidden>
+        <h2>Hauptanzeige – Mitarbeiterin im Homeoffice</h2>
+        <p id="mainListingTitle">Ihre Hauptanzeige wird geladen …</p>
+        <p><strong>Hier können Sie genau die erste Anzeige verwalten.</strong></p>
+        <button type="button" id="mainListingEdit">Hauptanzeige bearbeiten</button>
+        <button type="button" id="mainListingRefresh">Hauptanzeige aktualisieren</button>
+        <p id="mainListingStatus" role="status"></p>
+      </section>
     </section>
 
     <section id="editor" hidden>
@@ -222,6 +230,14 @@
         if (!r.ok) throw Error(d.error || 'Anzeigen konnten nicht geladen werden');
 
         items = d.items || [];
+        const mainItem = items.find(x => String(x.id) === 'fixed:online-verkauf-kundenbetreuung');
+        const mainTools = document.getElementById('mainListingTools');
+        if (mainItem) {
+          mainTools.hidden = false;
+          document.getElementById('mainListingTitle').textContent = mainItem.title + ' · Hauptanzeige';
+        } else {
+          mainTools.hidden = true;
+        }
         renderItems();
 
         status.textContent = '';
@@ -288,6 +304,42 @@
           `).join('')
         : '<p>Keine passenden Anzeigen gefunden.</p>';
     }
+
+ 
+    document.getElementById('mainListingEdit').addEventListener('click', () => {
+      const item = items.find(x => String(x.id) === 'fixed:online-verkauf-kundenbetreuung');
+      if (!item) { status.textContent = 'Die Hauptanzeige wurde nicht gefunden.'; return; }
+      editForm.elements.id.value = item.id;
+      editForm.elements.title.value = item.title || '';
+      editForm.elements.category.value = item.category || '';
+      editForm.elements.location.value = item.location || '';
+      editForm.elements.description.value = item.description || '';
+      editForm.elements.email.value = item.email || '';
+      editor.hidden = false;
+      editor.scrollIntoView({behavior:'smooth'});
+    });
+
+    document.getElementById('mainListingRefresh').addEventListener('click', async () => {
+      const button = document.getElementById('mainListingRefresh');
+      const message = document.getElementById('mainListingStatus');
+      button.disabled = true;
+      message.textContent = 'Die Hauptanzeige wird aktualisiert …';
+      try {
+        const r = await fetch('/api/admin/refresh', {
+          method:'POST',
+          headers:{'Content-Type':'application/json'},
+          body:JSON.stringify({id:'fixed:online-verkauf-kundenbetreuung'})
+        });
+        const d = await r.json();
+        if (!r.ok) throw Error(d.error || 'Aktualisierung fehlgeschlagen');
+        message.textContent = 'Die Hauptanzeige wurde aktualisiert.';
+        await load();
+      } catch (err) {
+        message.textContent = err.message;
+      } finally {
+        button.disabled = false;
+      }
+    });
 
     search.addEventListener('input', renderItems);
 
