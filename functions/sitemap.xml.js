@@ -26,7 +26,7 @@ export async function onRequestGet({ env }) {
         "SELECT updated_at FROM fixed_job_pages WHERE slug = ?"
       ).bind('online-verkauf-kundenbetreuung').first();
       const rawDate = String(fixed?.updated_at || '').slice(0, 10);
-      if (/^\\d{4}-\\d{2}-\\d{2}$/.test(rawDate)) {
+      if (/^\d{4}-\d{2}-\d{2}$/.test(rawDate)) {
         mainListingLastmod = '<lastmod>' + rawDate + '</lastmod>';
       }
     } catch (error) {
