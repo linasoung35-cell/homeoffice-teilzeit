@@ -19,7 +19,7 @@ if (!sitemapResponse.ok) {
   process.exit(0);
 }
 const sitemap = await sitemapResponse.text();
-const urls = [...sitemap.matchAll(/<loc>\\s*([\\s\\S]*?)\\s*<\\/loc>/gi)]
+const urls = [...sitemap.matchAll(/<loc>\s*([\s\S]*?)\s*<\/loc>/gi)]
   .map(match => match[1].trim().replace(/&amp;/g, "&"))
   .filter(url => url.startsWith(BASE + "/") || url === BASE);
 
