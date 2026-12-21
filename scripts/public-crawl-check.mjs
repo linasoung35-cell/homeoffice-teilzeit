@@ -1,0 +1,111 @@
+// Public crawlability diagnostics for Homeoffice-Teilzeit.
+// No Search Console account access is required. This checks what a crawler can fetch,
+// not whether Google has actually indexed a URL.
+const BASE = "https://homeoffice-teilzeit.pages.dev";
+const HEADERS = {
+  "user-agent": "Mozilla/5.0 (Linux; Android 10; Googlebot) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Mobile Safari/537.36",
+  "accept": "text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8"
+};
+
+async function get(url, accept = HEADERS.accept) {
+  return fetch(url, { redirect: "follow", headers: { ...HEADERS, accept } });
+}
+
+function canonicalFrom(html, fallback) {
+  const tags = html.match(/<link\\b[^>]*>/gi) || [];
+  for (const tag of tags) {
+    if (!/\\brel=["']canonical["']/i.test(tag)) continue;
+    const href = tag.match(/\\bhref=["']([^"']+)["']/i)?.[1];
+    if (href) return new URL(href, fallback).href;
+  }
+  return null;
+}
+
+function hasJobPosting(html) {
+  for (const match of html.matchAll(/<script\\b[^>]*type=["']application\\/ld\\+json["'][^>]*>([\\s\\S]*?)<\\/script>/gi)) {
+    try {
+      const root = JSON.parse(match[1]);
+      const visit = value => {
+        if (!value) return false;
+        if (Array.isArray(value)) return value.some(visit);
+        if (typeof value !== "object") return false;
+        const types = Array.isArray(value["@type"]) ? value["@type"] : [value["@type"]];
+        return types.includes("JobPosting") || visit(value["@graph"]);
+      };
+      if (visit(root)) return true;
+    } catch {}
+  }
+  return false;
+}
+
+function robotsAllows(robots, url) {
+  const lines = robots.split(/\\r?\\n/);
+  let applies = false;
+  for (const raw of lines) {
+    const line = raw.replace(/#.*/, "").trim();
+    if (!line) continue;
+    if (/^user-agent:/i.test(line)) {
+      const agent = line.split(":").slice(1).join(":").trim();
+      applies = agent === "*" || /googlebot/i.test(agent);
+    } else if (applies && /^disallow:/i.test(line)) {
+      const path = line.split(":").slice(1).join(":").trim();
+      if (path && new URL(url).pathname.startsWith(path)) return false;
+    }
+  }
+  return true;
+}
+
+const [robotsResponse, sitemapResponse, homeResponse] = await Promise.all([
+  get(BASE + "/robots.txt", "text/plain"),
+  get(BASE + "/sitemap.xml", "application/xml,text/xml"),
+  get(BASE + "/", "text/html")
+]);
+console.log(`ROBOTS_HTTP: ${robotsResponse.status}`);
+console.log(`SITEMAP_HTTP: ${sitemapResponse.status}`);
+console.log(`HOMEPAGE_HTTP: ${homeResponse.status}`);
+if (!robotsResponse.ok || !sitemapResponse.ok || !homeResponse.ok) {
+  console.error("PUBLIC_CRAWL_CHECK: FAILED - robots, sitemap, or homepage could not be fetched.");
+  process.exitCode = 1;
+} else {
+  const robots = await robotsResponse.text();
+  const sitemap = await sitemapResponse.text();
+  const homeHtml = await homeResponse.text();
+  const homepageLinks = new Set(
+    [...homeHtml.matchAll(/<a\\b[^>]*href=["']([^"'#]+)["'][^>]*>/gi)]
+      .map(m => { try { return new URL(m[1], BASE).href; } catch { return ""; } })
+  );
+  const urls = [...sitemap.matchAll(/<loc>\\s*([\\s\\S]*?)\\s*<\\/loc>/gi)]
+    .map(m => m[1].trim().replace(/&amp;/g, "&"))
+    .filter(url => url.startsWith(BASE + "/") || url === BASE + "/");
+  console.log(`SITEMAP_URL_COUNT: ${urls.length}`);
+  console.log(`ROBOTS_ALLOW_HOME: ${robotsAllows(robots, BASE + "/")}`);
+  let failed = 0;
+  for (const url of urls) {
+    try {
+      const response = await get(url, "text/html");
+      const html = await response.text();
+      const canonical = canonicalFrom(html, response.url);
+      const noindex = /<meta\\b[^>]*name=["']robots["'][^>]*content=["'][^"']*noindex/i.test(html) ||
+        /<meta\\b[^>]*content=["'][^"']*noindex[^"']*["'][^>]*name=["']robots["']/i.test(html);
+      const posting = hasJobPosting(html);
+      const linked = homepageLinks.has(url);
+      const allowed = robotsAllows(robots, url);
+      const row = {
+        url,
+        http: response.status,
+        finalUrl: response.url,
+        canonical,
+        robotsAllows: allowed,
+        noindex,
+        jobPosting: posting,
+        linkedFromHomepage: linked
+      };
+      console.log("CRAWL_RESULT " + JSON.stringify(row));
+      if (!response.ok || noindex || !allowed || (url !== BASE + "/" && !posting)) failed++;
+    } catch (error) {
+      failed++;
+      console.error(`CRAWL_ERROR ${url}: ${error.message}`);
+    }
+  }
+  console.log(`PUBLIC_CRAWL_CHECK: ${failed === 0 ? "PASS" : "WARNINGS"}; sitemap URLs: ${urls.length}; flagged pages: ${failed}.`);
+}
