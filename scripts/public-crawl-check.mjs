@@ -8,7 +8,14 @@ const HEADERS = {
 };
 
 async function get(url, accept = HEADERS.accept) {
-  return fetch(url, { redirect: "follow", headers: { ...HEADERS, accept } });
+  let response;
+  for (let attempt = 1; attempt <= 3; attempt++) {
+    response = await fetch(url, { redirect: "follow", headers: { ...HEADERS, accept } });
+    if (response.status < 500 || attempt === 3) return response;
+    console.log(`RETRY_HTTP_5XX: ${url}; status: ${response.status}; next attempt: ${attempt + 1}/3`);
+    await new Promise(resolve => setTimeout(resolve, 1000 * attempt));
+  }
+  return response;
 }
 
 function canonicalFrom(html, fallback) {
