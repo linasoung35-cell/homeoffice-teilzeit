@@ -6,6 +6,7 @@ on:
       - main
     paths:
       - "scripts/google-indexing.mjs"
+      - "scripts/google-inspection.mjs"
       - ".github/workflows/google-indexing.yml"
       - "functions/**"
       - "index.html"
