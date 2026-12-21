@@ -1,12 +1,22 @@
 {
+  "https://homeoffice-teilzeit.pages.dev/stellenangebot/online-verkauf-kundenbetreuung": {
+    "url": "https://homeoffice-teilzeit.pages.dev/stellenangebot/online-verkauf-kundenbetreuung",
+    "fingerprint": "295f8ab92e92ade4b874da7a9454e9d0b67de3999375b01542d20a380aee17a5",
+    "active": true
+  },
   "https://homeoffice-teilzeit.pages.dev/stellenangebot/online-angebotsbetreuung": {
     "url": "https://homeoffice-teilzeit.pages.dev/stellenangebot/online-angebotsbetreuung",
-    "fingerprint": "76f19c31d23f45e37f4f4f2af6a0568d1289c52193dcb17870da1873cd97c100",
+    "fingerprint": "a06515bab8372c4e95d076cb8abd14fc29d9c243faa347da76c04cd479d5cb0b",
     "active": true
   },
   "https://homeoffice-teilzeit.pages.dev/stellenangebot/verkaufsbetreuung-flexibel": {
     "url": "https://homeoffice-teilzeit.pages.dev/stellenangebot/verkaufsbetreuung-flexibel",
     "fingerprint": "776f60d70120aa10a142225f801e40aac7141c8c176481d9d0cac19d37757e13",
+    "active": true
+  },
+  "https://homeoffice-teilzeit.pages.dev/stellenangebot/10": {
+    "url": "https://homeoffice-teilzeit.pages.dev/stellenangebot/10",
+    "fingerprint": "d52d8c487a31124feb1bdd07703f0ab9aa33f5f5a7d15dd81bc7884224b4ffed",
     "active": true
   },
   "https://homeoffice-teilzeit.pages.dev/stellenangebot/9": {
@@ -33,10 +43,5 @@
     "url": "https://homeoffice-teilzeit.pages.dev/stellenangebot/2",
     "fingerprint": "05cef3b0a27f6335cf589e4886507bb3dfde90d8eda88a020301fd2e9aa570ae",
     "active": true
-  },
-  "https://homeoffice-teilzeit.pages.dev/stellenangebot/online-verkauf-kundenbetreuung": {
-    "url": "https://homeoffice-teilzeit.pages.dev/stellenangebot/online-verkauf-kundenbetreuung",
-    "fingerprint": "c059391f194f302787017f8776156ad28b6fec04899cd4135aee8dc348a347a2",
-    "active": false
   }
 }
