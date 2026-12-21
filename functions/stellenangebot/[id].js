@@ -143,7 +143,7 @@ Vergütung
       employmentType: /freie Mitarbeit|freiberuf|selbstständig|selbststaendig|honorar/i.test([title, description].join(' ')) ? 'CONTRACTOR' : 'PART_TIME',
       hiringOrganization: {
         '@type': 'Organization',
-        name: 'Lina Online Shop',
+        name: 'Homeoffice-Teilzeit',
         sameAs: 'https://homeoffice-teilzeit.pages.dev/'
       },
       directApply: true,
