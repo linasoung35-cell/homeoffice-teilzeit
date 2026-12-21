@@ -70,6 +70,23 @@ const [robotsResponse, sitemapResponse, homeResponse] = await Promise.all([
 console.log(`ROBOTS_HTTP: ${robotsResponse.status}`);
 console.log(`SITEMAP_HTTP: ${sitemapResponse.status}`);
 console.log(`HOMEPAGE_HTTP: ${homeResponse.status}`);
+console.log(`CRAWLER_USER_AGENT: ${HEADERS["user-agent"]}`);
+function logResponse(label, response) {
+  const headers = Object.fromEntries(
+    ["content-type", "content-length", "cache-control", "cf-cache-status", "cf-ray", "server", "location"]
+      .map(name => [name, response.headers.get(name)])
+      .filter(([, value]) => value !== null)
+  );
+  console.log(`HTTP_DETAILS ${label} ${JSON.stringify({
+    status: response.status,
+    finalUrl: response.url,
+    redirected: response.redirected,
+    headers
+  })}`);
+}
+logResponse("ROBOTS", robotsResponse);
+logResponse("SITEMAP", sitemapResponse);
+logResponse("HOMEPAGE", homeResponse);
 if (!robotsResponse.ok || !sitemapResponse.ok || !homeResponse.ok) {
   console.error("PUBLIC_CRAWL_CHECK: FAILED - robots, sitemap, or homepage could not be fetched.");
   process.exitCode = 1;
@@ -85,6 +102,17 @@ if (!robotsResponse.ok || !sitemapResponse.ok || !homeResponse.ok) {
     .map(m => m[1].trim().replace(/&amp;/g, "&"))
     .filter(url => url.startsWith(BASE + "/") || url === BASE + "/");
   console.log(`SITEMAP_URL_COUNT: ${urls.length}`);
+  const xmlChecks = {
+    hasXmlDeclaration: /^\\s*<\\?xml\\s+version=["']1\\.0["']/i.test(sitemap),
+    hasUrlsetRoot: /<urlset\\b/i.test(sitemap) && /<\\/urlset>/i.test(sitemap),
+    hasSitemapsNamespace: /xmlns=["']http:\\/\\/www\\.sitemaps\\.org\\/schemas\\/sitemap\\/0\\.9["']/i.test(sitemap),
+    hasHtmlInsteadOfXml: /<\\s*!doctype\\s+html|<html\\b/i.test(sitemap),
+    contentTypeLooksXml: /xml/i.test(sitemapResponse.headers.get("content-type") || "")
+  };
+  const duplicateUrls = urls.filter((url, index) => urls.indexOf(url) !== index);
+  console.log(`SITEMAP_XML_CHECKS: ${JSON.stringify(xmlChecks)}`);
+  console.log(`SITEMAP_DUPLICATE_URLS: ${JSON.stringify([...new Set(duplicateUrls)])}`);
+  console.log(`ROBOTS_SITEMAP_DIRECTIVE: ${robots.match(/^\\s*Sitemap:\\s*(.+)$/im)?.[1]?.trim() || "MISSING"}`);
   console.log(`ROBOTS_ALLOW_HOME: ${robotsAllows(robots, BASE + "/")}`);
   let failed = 0;
   for (const url of urls) {
