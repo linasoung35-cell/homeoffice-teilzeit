@@ -12,17 +12,17 @@ async function get(url, accept = HEADERS.accept) {
 }
 
 function canonicalFrom(html, fallback) {
-  const tags = html.match(/<link\\b[^>]*>/gi) || [];
+  const tags = html.match(/<link\b[^>]*>/gi) || [];
   for (const tag of tags) {
-    if (!/\\brel=["']canonical["']/i.test(tag)) continue;
-    const href = tag.match(/\\bhref=["']([^"']+)["']/i)?.[1];
+    if (!/\brel=["']canonical["']/i.test(tag)) continue;
+    const href = tag.match(/\bhref=["']([^"']+)["']/i)?.[1];
     if (href) return new URL(href, fallback).href;
   }
   return null;
 }
 
 function hasJobPosting(html) {
-  for (const match of html.matchAll(/<script\\b[^>]*type=["']application\\/ld\\+json["'][^>]*>([\\s\\S]*?)<\\/script>/gi)) {
+  for (const match of html.matchAll(/<script\b[^>]*type=["']application\/ld\+json["'][^>]*>([\s\S]*?)<\/script>/gi)) {
     try {
       const root = JSON.parse(match[1]);
       const visit = value => {
@@ -39,7 +39,7 @@ function hasJobPosting(html) {
 }
 
 function robotsAllows(robots, url) {
-  const lines = robots.split(/\\r?\\n/);
+  const lines = robots.split(/\r?\n/);
   let applies = false;
   for (const raw of lines) {
     const line = raw.replace(/#.*/, "").trim();
@@ -71,10 +71,10 @@ if (!robotsResponse.ok || !sitemapResponse.ok || !homeResponse.ok) {
   const sitemap = await sitemapResponse.text();
   const homeHtml = await homeResponse.text();
   const homepageLinks = new Set(
-    [...homeHtml.matchAll(/<a\\b[^>]*href=["']([^"'#]+)["'][^>]*>/gi)]
+    [...homeHtml.matchAll(/<a\b[^>]*href=["']([^"'#]+)["'][^>]*>/gi)]
       .map(m => { try { return new URL(m[1], BASE).href; } catch { return ""; } })
   );
-  const urls = [...sitemap.matchAll(/<loc>\\s*([\\s\\S]*?)\\s*<\\/loc>/gi)]
+  const urls = [...sitemap.matchAll(/<loc>\s*([\s\S]*?)\s*<\/loc>/gi)]
     .map(m => m[1].trim().replace(/&amp;/g, "&"))
     .filter(url => url.startsWith(BASE + "/") || url === BASE + "/");
   console.log(`SITEMAP_URL_COUNT: ${urls.length}`);
@@ -85,8 +85,8 @@ if (!robotsResponse.ok || !sitemapResponse.ok || !homeResponse.ok) {
       const response = await get(url, "text/html");
       const html = await response.text();
       const canonical = canonicalFrom(html, response.url);
-      const noindex = /<meta\\b[^>]*name=["']robots["'][^>]*content=["'][^"']*noindex/i.test(html) ||
-        /<meta\\b[^>]*content=["'][^"']*noindex[^"']*["'][^>]*name=["']robots["']/i.test(html);
+      const noindex = /<meta\b[^>]*name=["']robots["'][^>]*content=["'][^"']*noindex/i.test(html) ||
+        /<meta\b[^>]*content=["'][^"']*noindex[^"']*["'][^>]*name=["']robots["']/i.test(html);
       const posting = hasJobPosting(html);
       const linked = homepageLinks.has(url);
       const allowed = robotsAllows(robots, url);
