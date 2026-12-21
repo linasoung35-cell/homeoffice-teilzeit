@@ -16,7 +16,7 @@ on:
       - "sitemap.xml"
       - "force-indexing-once.txt"
   schedule:
-    - cron: "37 * * * *"
+    - cron: "17 * * * *"
   workflow_dispatch:
 
 permissions:
