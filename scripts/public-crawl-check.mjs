@@ -1,9 +1,9 @@
 // Public crawlability diagnostics for Homeoffice-Teilzeit.
-// No Search Console account access is required. This checks what a crawler can fetch,
-// not whether Google has actually indexed a URL.
+// No Search Console account access is required. This checks what a generic HTTP client can fetch,
+// not whether Googlebot can reach the site or whether Google has indexed a URL.
 const BASE = "https://homeoffice-teilzeit.pages.dev";
 const HEADERS = {
-  "user-agent": "Mozilla/5.0 (Linux; Android 10; Googlebot) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Mobile Safari/537.36",
+  "user-agent": "HomeofficeTeilzeit-CrawlCheck/1.0 (+https://homeoffice-teilzeit.pages.dev/)",
   "accept": "text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8"
 };
 
@@ -71,6 +71,8 @@ console.log(`ROBOTS_HTTP: ${robotsResponse.status}`);
 console.log(`SITEMAP_HTTP: ${sitemapResponse.status}`);
 console.log(`HOMEPAGE_HTTP: ${homeResponse.status}`);
 console.log(`CRAWLER_USER_AGENT: ${HEADERS["user-agent"]}`);
+console.log("CRAWLER_IDENTITY: NOT_VERIFIED");
+console.log("CRAWLER_TEST_LIMITATION: Generic HTTP fetch with a self-selected User-Agent only. This does NOT verify Googlebot identity, Googlebot network access, or Google indexing.");
 function logResponse(label, response) {
   const headers = Object.fromEntries(
     ["content-type", "content-length", "cache-control", "cf-cache-status", "cf-ray", "server", "location"]
