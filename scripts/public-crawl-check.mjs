@@ -112,7 +112,7 @@ if (!robotsResponse.ok || !sitemapResponse.ok || !homeResponse.ok) {
   const duplicateUrls = urls.filter((url, index) => urls.indexOf(url) !== index);
   console.log(`SITEMAP_XML_CHECKS: ${JSON.stringify(xmlChecks)}`);
   console.log(`SITEMAP_DUPLICATE_URLS: ${JSON.stringify([...new Set(duplicateUrls)])}`);
-  console.log(`ROBOTS_SITEMAP_DIRECTIVE: ${robots.split(/\\r?\\n/).find(line => /^\\s*sitemap:/i.test(line))?.split(":").slice(1).join(":").trim() || "MISSING"}`);
+  console.log(`ROBOTS_SITEMAP_DIRECTIVE: ${robots.split(/\r?\n/).find(line => /^\s*sitemap:/i.test(line))?.split(":").slice(1).join(":").trim() || "MISSING"}`);
   console.log(`ROBOTS_ALLOW_HOME: ${robotsAllows(robots, BASE + "/")}`);
   let failed = 0;
   for (const url of urls) {
