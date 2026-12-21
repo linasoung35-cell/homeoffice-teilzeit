@@ -44,7 +44,7 @@ jobs:
         with:
           workload_identity_provider: projects/809458929333/locations/global/workloadIdentityPools/github-actions/providers/github
           service_account: jobkompass-indexing@jobkompass-deutschland.iam.gserviceaccount.com
-          access_token_scopes: https://www.googleapis.com/auth/cloud-platform,https://www.googleapis.com/auth/indexing,https://www.googleapis.com/auth/webmasters.readonly
+          access_token_scopes: https://www.googleapis.com/auth/cloud-platform,https://www.googleapis.com/auth/indexing,https://www.googleapis.com/auth/webmasters
 
       - name: Install Google authentication library
         run: npm install --no-save google-auth-library
@@ -56,6 +56,8 @@ jobs:
         run: node scripts/public-crawl-check.mjs
 
       - name: Inspect Homeoffice-Teilzeit URLs in Google Search Console
+        env:
+          SUBMIT_SITEMAP: ${{ github.event_name == 'push' && 'true' || 'false' }}
         run: node scripts/google-inspection.mjs
 
       - name: Remove one-time force flag
