@@ -103,16 +103,16 @@ if (!robotsResponse.ok || !sitemapResponse.ok || !homeResponse.ok) {
     .filter(url => url.startsWith(BASE + "/") || url === BASE + "/");
   console.log(`SITEMAP_URL_COUNT: ${urls.length}`);
   const xmlChecks = {
-    hasXmlDeclaration: /^\\s*<\\?xml\\s+version=["']1\\.0["']/i.test(sitemap),
-    hasUrlsetRoot: /<urlset\\b/i.test(sitemap) && /<\\/urlset>/i.test(sitemap),
-    hasSitemapsNamespace: /xmlns=["']http:\\/\\/www\\.sitemaps\\.org\\/schemas\\/sitemap\\/0\\.9["']/i.test(sitemap),
-    hasHtmlInsteadOfXml: /<\\s*!doctype\\s+html|<html\\b/i.test(sitemap),
-    contentTypeLooksXml: /xml/i.test(sitemapResponse.headers.get("content-type") || "")
+    hasXmlDeclaration: sitemap.trimStart().startsWith('<?xml'),
+    hasUrlsetRoot: sitemap.includes('<urlset') && sitemap.includes('</urlset>'),
+    hasSitemapsNamespace: sitemap.includes('http://www.sitemaps.org/schemas/sitemap/0.9'),
+    hasHtmlInsteadOfXml: /<html|<!doctype html/i.test(sitemap),
+    contentTypeLooksXml: (sitemapResponse.headers.get("content-type") || "").toLowerCase().includes("xml")
   };
   const duplicateUrls = urls.filter((url, index) => urls.indexOf(url) !== index);
   console.log(`SITEMAP_XML_CHECKS: ${JSON.stringify(xmlChecks)}`);
   console.log(`SITEMAP_DUPLICATE_URLS: ${JSON.stringify([...new Set(duplicateUrls)])}`);
-  console.log(`ROBOTS_SITEMAP_DIRECTIVE: ${robots.match(/^\\s*Sitemap:\\s*(.+)$/im)?.[1]?.trim() || "MISSING"}`);
+  console.log(`ROBOTS_SITEMAP_DIRECTIVE: ${robots.split(/\\r?\\n/).find(line => /^\\s*sitemap:/i.test(line))?.split(":").slice(1).join(":").trim() || "MISSING"}`);
   console.log(`ROBOTS_ALLOW_HOME: ${robotsAllows(robots, BASE + "/")}`);
   let failed = 0;
   for (const url of urls) {
