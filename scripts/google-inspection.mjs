@@ -2,6 +2,7 @@
 import { GoogleAuth } from "google-auth-library";
 
 const BASE = "https://homeoffice-teilzeit.pages.dev";
+const HOST = new URL(BASE).hostname;
 const SITEMAP_URL = `${BASE}/sitemap.xml`;
 const auth = new GoogleAuth({
   scopes: [
@@ -19,9 +20,9 @@ if (!sitemapResponse.ok) {
   process.exit(0);
 }
 const sitemap = await sitemapResponse.text();
-const urls = [...sitemap.matchAll(/<loc>\s*([\s\S]*?)\s*<\/loc>/gi)]
+const urls = [...sitemap.matchAll(/<loc>\\s*([\\s\\S]*?)\\s*<\\/loc>/gi)]
   .map(match => match[1].trim().replace(/&amp;/g, "&"))
-  .filter(url => url.startsWith(BASE + "/") || url === BASE);
+  .filter(url => url === BASE || url.startsWith(BASE + "/"));
 
 try {
   const sitesResponse = await client.request({
@@ -29,12 +30,17 @@ try {
     method: "GET"
   });
   const sites = sitesResponse.data.siteEntry || [];
+  console.log(`SEARCH_CONSOLE_PROPERTIES_VISIBLE: ${sites.length}`);
+  for (const site of sites) {
+    console.log(`SEARCH_CONSOLE_PROPERTY: ${site.siteUrl || "unknown"}; permission: ${site.permissionLevel || "not reported"}`);
+  }
+
   const property = sites.find(site => {
     const siteUrl = site.siteUrl || "";
-    if (siteUrl === `sc-domain:${new URL(BASE).hostname}`) return true;
+    if (siteUrl === `sc-domain:${HOST}`) return true;
     try {
       const parsed = new URL(siteUrl);
-      return parsed.hostname === new URL(BASE).hostname &&
+      return parsed.hostname === HOST &&
         (parsed.protocol === "https:" || parsed.protocol === "http:");
     } catch {
       return false;
@@ -43,8 +49,8 @@ try {
 
   if (!property) {
     console.log("SEARCH_CONSOLE_PROPERTY_ACCESS: NOT_CONFIRMED");
-    console.log(`The authenticated Google identity does not list a Search Console property for ${new URL(BASE).hostname}.`);
-    console.log("The read-only API scope is active, but Search Console property permission must be granted to this service account before URL inspection can return data.");
+    console.log(`No visible Search Console property matches ${HOST}.`);
+    console.log("Compare the property list above with the exact property shown in Search Console. No permissions or properties were changed.");
     process.exit(0);
   }
 
