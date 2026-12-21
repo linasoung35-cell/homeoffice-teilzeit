@@ -1,6 +1,24 @@
-export async function onRequestGet({ env }) {
+export async function onRequestGet({ request, env, waitUntil }) {
   const baseUrl = 'https://homeoffice-teilzeit.pages.dev';
   let results = [];
+
+  // Record only timestamp, User-Agent and response status. No IP addresses or
+  // visitor identifiers are stored. Logging must never make the sitemap fail.
+  if (env.DB) {
+    const userAgent = String(request.headers.get('user-agent') || 'not-provided').slice(0, 300);
+    const logRequest = (async () => {
+      await env.DB.prepare(
+        'CREATE TABLE IF NOT EXISTS sitemap_request_logs (id INTEGER PRIMARY KEY AUTOINCREMENT, requested_at TEXT NOT NULL, user_agent TEXT NOT NULL, status INTEGER NOT NULL)'
+      ).run();
+      await env.DB.prepare(
+        'INSERT INTO sitemap_request_logs (requested_at, user_agent, status) VALUES (?, ?, ?)'
+      ).bind(new Date().toISOString(), userAgent, 200).run();
+    })().catch(() => {
+      // Diagnostics are optional and must not interrupt sitemap delivery.
+    });
+    if (typeof waitUntil === 'function') waitUntil(logRequest);
+    else await logRequest;
+  }
 
   // Keep the sitemap available even if D1 is temporarily unavailable.
   if (env.DB) {
@@ -26,7 +44,7 @@ export async function onRequestGet({ env }) {
         "SELECT updated_at FROM fixed_job_pages WHERE slug = ?"
       ).bind('online-verkauf-kundenbetreuung').first();
       const rawDate = String(fixed?.updated_at || '').slice(0, 10);
-      if (/^\d{4}-\d{2}-\d{2}$/.test(rawDate)) {
+      if (/^\\d{4}-\\d{2}-\\d{2}$/.test(rawDate)) {
         mainListingLastmod = '<lastmod>' + rawDate + '</lastmod>';
       }
     } catch (error) {
@@ -47,7 +65,7 @@ export async function onRequestGet({ env }) {
     if (Number(job.is_primary) === 1) continue;
     if (!Number.isSafeInteger(id) || id <= 0) continue;
     const rawDate = String(job.updated_at || job.created_at || '').slice(0, 10);
-    const lastmod = /^\d{4}-\d{2}-\d{2}$/.test(rawDate) ? '<lastmod>' + rawDate + '</lastmod>' : '';
+    const lastmod = /^\\d{4}-\\d{2}-\\d{2}$/.test(rawDate) ? '<lastmod>' + rawDate + '</lastmod>' : '';
     entries.push('<url><loc>' + baseUrl + '/stellenangebot/' + id + '</loc>' + lastmod + '</url>');
   }
 
