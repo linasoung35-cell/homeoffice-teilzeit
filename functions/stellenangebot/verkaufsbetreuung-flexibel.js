@@ -74,7 +74,7 @@ export async function onRequestGet({env}) {
       datePosted:'2026-12-03',
       dateModified:String(job.updated_at || '').slice(0,10) || '2026-12-03',
       employmentType:'CONTRACTOR',
-      hiringOrganization:{'@type':'Organization',name:'Lina Online Shop'},
+      hiringOrganization:{'@type':'Organization',name:'Homeoffice-Teilzeit',sameAs:'https://homeoffice-teilzeit.pages.dev/'},
       jobLocationType:'TELECOMMUTE',
       applicantLocationRequirements:{'@type':'Country',name:'Germany'},
       url:'https://homeoffice-teilzeit.pages.dev/stellenangebot/verkaufsbetreuung-flexibel'
