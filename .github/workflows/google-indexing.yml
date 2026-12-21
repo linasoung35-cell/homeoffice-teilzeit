@@ -7,6 +7,7 @@ on:
     paths:
       - "scripts/google-indexing.mjs"
       - "scripts/google-inspection.mjs"
+      - "scripts/public-crawl-check.mjs"
       - ".github/workflows/google-indexing.yml"
       - "functions/**"
       - "index.html"
@@ -50,6 +51,9 @@ jobs:
 
       - name: Check live sitemap and notify Google about canonical JobPosting URLs
         run: node scripts/google-indexing.mjs
+
+      - name: Check public crawlability without Search Console access
+        run: node scripts/public-crawl-check.mjs
 
       - name: Inspect Homeoffice-Teilzeit URLs in Google Search Console
         run: node scripts/google-inspection.mjs
