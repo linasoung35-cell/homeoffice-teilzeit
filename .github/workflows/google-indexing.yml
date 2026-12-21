@@ -7,6 +7,10 @@ on:
     paths:
       - "scripts/google-indexing.mjs"
       - ".github/workflows/google-indexing.yml"
+      - "functions/**"
+      - "index.html"
+      - "robots.txt"
+      - "_routes.json"
       - "sitemap.xml"
       - "force-indexing-once.txt"
   schedule:
