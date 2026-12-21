@@ -8,6 +8,7 @@ on:
       - "scripts/google-indexing.mjs"
       - ".github/workflows/google-indexing.yml"
       - "sitemap.xml"
+      - "force-indexing-once.txt"
   schedule:
     - cron: "37 * * * *"
   workflow_dispatch:
