@@ -55,6 +55,33 @@ try {
   }
 
   console.log(`SEARCH_CONSOLE_PROPERTY_ACCESS: CONFIRMED (${property.siteUrl}; permission: ${property.permissionLevel || "not reported"})`);
+  try {
+    const sitemapApi = await client.request({
+      url: `https://www.googleapis.com/webmasters/v3/sites/${encodeURIComponent(property.siteUrl)}/sitemaps`,
+      method: "GET"
+    });
+    const entries = sitemapApi.data.sitemap || [];
+    console.log(`SEARCH_CONSOLE_SITEMAPS_VISIBLE: ${entries.length}`);
+    for (const entry of entries) {
+      console.log("SEARCH_CONSOLE_SITEMAP: " + JSON.stringify({
+        path: entry.path || null,
+        lastSubmitted: entry.lastSubmitted || null,
+        lastDownloaded: entry.lastDownloaded || null,
+        isPending: entry.isPending ?? null,
+        isSitemapsIndex: entry.isSitemapsIndex ?? null,
+        errors: entry.errors ?? null,
+        warnings: entry.warnings ?? null,
+        contents: entry.contents || []
+      }));
+    }
+    if (!entries.some(entry => entry.path === SITEMAP_URL)) {
+      console.log(`SEARCH_CONSOLE_SITEMAP_NOT_LISTED: ${SITEMAP_URL}`);
+    }
+  } catch (error) {
+    const status = error.response?.status ?? "unknown";
+    const details = error.response?.data ? JSON.stringify(error.response.data) : error.message;
+    console.error(`SEARCH_CONSOLE_SITEMAP_LIST_FAILED: HTTP ${status}; ${details}`);
+  }
   for (const inspectionUrl of urls) {
     try {
       const response = await client.request({
