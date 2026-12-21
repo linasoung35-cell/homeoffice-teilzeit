@@ -54,7 +54,10 @@ jobs:
           if ! git diff --quiet; then
             git config user.name "github-actions[bot]"
             git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-            git add -A
+            git add -A -- indexing-state.json
+            if git ls-files --error-unmatch force-indexing-once.txt >/dev/null 2>&1; then
+              git add -u -- force-indexing-once.txt
+            fi
             git commit -m "Sync Homeoffice job indexing state"
             git pull --rebase -X theirs origin main
             git push
