@@ -7,7 +7,7 @@ const SITEMAP_URL = `${BASE}/sitemap.xml`;
 const auth = new GoogleAuth({
   scopes: [
     "https://www.googleapis.com/auth/cloud-platform",
-    "https://www.googleapis.com/auth/webmasters.readonly"
+    "https://www.googleapis.com/auth/webmasters"
   ]
 });
 const client = await auth.getClient();
@@ -55,6 +55,22 @@ try {
   }
 
   console.log(`SEARCH_CONSOLE_PROPERTY_ACCESS: CONFIRMED (${property.siteUrl}; permission: ${property.permissionLevel || "not reported"})`);
+  if (process.env.SUBMIT_SITEMAP === "true") {
+    try {
+      const submitUrl = `https://www.googleapis.com/webmasters/v3/sites/${encodeURIComponent(property.siteUrl)}/sitemaps/${encodeURIComponent(SITEMAP_URL)}`;
+      const submitResponse = await client.request({
+        url: submitUrl,
+        method: "PUT"
+      });
+      console.log(`SEARCH_CONSOLE_SITEMAP_SUBMIT: accepted; HTTP ${submitResponse.status}; ${SITEMAP_URL}`);
+    } catch (error) {
+      const status = error.response?.status ?? "unknown";
+      const details = error.response?.data ? JSON.stringify(error.response.data) : error.message;
+      console.error(`SEARCH_CONSOLE_SITEMAP_SUBMIT_FAILED: HTTP ${status}; ${details}`);
+    }
+  } else {
+    console.log("SEARCH_CONSOLE_SITEMAP_SUBMIT: skipped (scheduled/read-only inspection run).");
+  }
   try {
     const sitemapApi = await client.request({
       url: `https://www.googleapis.com/webmasters/v3/sites/${encodeURIComponent(property.siteUrl)}/sitemaps`,
