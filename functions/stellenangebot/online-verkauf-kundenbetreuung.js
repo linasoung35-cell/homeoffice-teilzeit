@@ -47,6 +47,7 @@ export async function onRequestGet({env}) {
         "unitText": "MONTH"
       }
     },
+    "url": PAGE_URL,
     "directApply": true
   };
   const schema = JSON.stringify(jobPosting).replace(/</g, '\\u003c');
