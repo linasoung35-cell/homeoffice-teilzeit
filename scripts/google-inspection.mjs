@@ -21,7 +21,7 @@ if (!sitemapResponse.ok) {
   process.exit();
 }
 const sitemap = await sitemapResponse.text();
-const urls = [...sitemap.matchAll(/<loc>\\s*([\\s\\S]*?)\\s*<\\/loc>/gi)]
+const urls = [...sitemap.matchAll(/<loc>\s*([\s\S]*?)\s*<\/loc>/gi)]
   .map(match => match[1].trim().replace(/&amp;/g, "&"))
   .filter(url => url === BASE || url.startsWith(BASE + "/"));
 let diagnosticFailures = 0;
@@ -106,6 +106,7 @@ try {
     const status = error.response?.status ?? "unknown";
     const details = error.response?.data ? JSON.stringify(error.response.data) : error.message;
     console.error(`SEARCH_CONSOLE_SITEMAP_LIST_FAILED: HTTP ${status}; ${details}`);
+    diagnosticFailures++;
   }
   for (const inspectionUrl of urls) {
     try {
