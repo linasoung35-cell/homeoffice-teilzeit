@@ -57,7 +57,7 @@ jobs:
 
       - name: Inspect Homeoffice-Teilzeit URLs in Google Search Console
         env:
-          SUBMIT_SITEMAP: ${{ github.event_name == 'push' && 'true' || 'false' }}
+          SUBMIT_SITEMAP: ${{ github.event_name == 'push' && contains(github.event.head_commit.message, '[submit-sitemap]') && 'true' || 'false' }}
         run: node scripts/google-inspection.mjs
 
       - name: Remove one-time force flag
