@@ -17,12 +17,18 @@ const sitemapResponse = await fetch(SITEMAP_URL, {
 });
 if (!sitemapResponse.ok) {
   console.error(`Search Console inspection skipped: sitemap returned HTTP ${sitemapResponse.status}.`);
-  process.exit(0);
+  process.exitCode = 1;
+  process.exit();
 }
 const sitemap = await sitemapResponse.text();
-const urls = [...sitemap.matchAll(/<loc>\s*([\s\S]*?)\s*<\/loc>/gi)]
+const urls = [...sitemap.matchAll(/<loc>\\s*([\\s\\S]*?)\\s*<\\/loc>/gi)]
   .map(match => match[1].trim().replace(/&amp;/g, "&"))
   .filter(url => url === BASE || url.startsWith(BASE + "/"));
+let diagnosticFailures = 0;
+if (urls.length === 0) {
+  console.error("SEARCH_CONSOLE_SITEMAP_EMPTY: no matching canonical URLs were found.");
+  diagnosticFailures++;
+}
 
 try {
   const sitesResponse = await client.request({
@@ -51,7 +57,9 @@ try {
     console.log("SEARCH_CONSOLE_PROPERTY_ACCESS: NOT_CONFIRMED");
     console.log(`No visible Search Console property matches ${HOST}.`);
     console.log("Compare the property list above with the exact property shown in Search Console. No permissions or properties were changed.");
-    process.exit(0);
+    diagnosticFailures++;
+    process.exitCode = 1;
+    throw new Error("Search Console property access is not confirmed.");
   }
 
   console.log(`SEARCH_CONSOLE_PROPERTY_ACCESS: CONFIRMED (${property.siteUrl}; permission: ${property.permissionLevel || "not reported"})`);
@@ -67,6 +75,7 @@ try {
       const status = error.response?.status ?? "unknown";
       const details = error.response?.data ? JSON.stringify(error.response.data) : error.message;
       console.error(`SEARCH_CONSOLE_SITEMAP_SUBMIT_FAILED: HTTP ${status}; ${details}`);
+      diagnosticFailures++;
     }
   } else {
     console.log("SEARCH_CONSOLE_SITEMAP_SUBMIT: skipped (scheduled/read-only inspection run).");
@@ -130,6 +139,7 @@ try {
         ? JSON.stringify(error.response.data)
         : error.message;
       console.error(`URL_INSPECTION_FAILED: ${inspectionUrl}; HTTP ${status}; ${details}`);
+      diagnosticFailures++;
       if (status === 403 || status === 401) {
         console.error("Further URL inspections stopped because the Google identity lacks API/property authorization.");
         break;
@@ -144,4 +154,12 @@ try {
     : error.message;
   console.error(`SEARCH_CONSOLE_ACCESS_CHECK_FAILED: HTTP ${status}; ${details}`);
   console.error("The existing Indexing API sync remains separate; no Search Console property or permission was changed.");
+  diagnosticFailures++;
+}
+
+if (diagnosticFailures > 0) {
+  console.error(`SEARCH_CONSOLE_DIAGNOSTICS_FAILED: ${diagnosticFailures} diagnostic issue(s) detected; GitHub Actions will report failure.`);
+  process.exitCode = 1;
+} else {
+  console.log("SEARCH_CONSOLE_DIAGNOSTICS: completed without API errors.");
 }
