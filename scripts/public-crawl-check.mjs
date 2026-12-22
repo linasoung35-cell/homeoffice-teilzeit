@@ -146,3 +146,25 @@ if (!robotsResponse.ok || !sitemapResponse.ok || !homeResponse.ok) {
   }
   console.log(`PUBLIC_CRAWL_CHECK: ${failed === 0 ? "PASS" : "WARNINGS"}; sitemap URLs: ${urls.length}; flagged pages: ${failed}.`);
 }
+
+// Inspect the server-side sitemap request history. This distinguishes requests
+// from this generic GitHub runner from requests carrying Google's crawler UA.
+try {
+  const diagnosticResponse = await get(BASE + "/api/sitemap-diagnostics", "application/json");
+  console.log(`SITEMAP_REQUEST_HISTORY_HTTP: ${diagnosticResponse.status}`);
+  if (diagnosticResponse.ok) {
+    const history = await diagnosticResponse.json();
+    console.log(`SITEMAP_REQUEST_HISTORY_COUNT: ${history.count ?? (history.requests || []).length}`);
+    for (const request of history.requests || []) {
+      console.log("SITEMAP_REQUEST_HISTORY " + JSON.stringify({
+        requested_at: request.requested_at || null,
+        user_agent: request.user_agent || null,
+        status: request.status ?? null
+      }));
+    }
+  } else {
+    console.log("SITEMAP_REQUEST_HISTORY_UNAVAILABLE: endpoint returned a non-success status.");
+  }
+} catch (error) {
+  console.log(`SITEMAP_REQUEST_HISTORY_UNAVAILABLE: ${error.message}`);
+}
