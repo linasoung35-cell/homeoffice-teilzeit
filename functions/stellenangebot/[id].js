@@ -154,7 +154,7 @@ Vergütung
       jobPosting.jobLocationType = 'TELECOMMUTE';
       jobPosting.applicantLocationRequirements = {
         '@type': 'Country',
-        name: 'DE'
+        name: 'Germany'
       };
     }
 
