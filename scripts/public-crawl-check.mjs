@@ -98,11 +98,13 @@ if (!robotsResponse.ok || !sitemapResponse.ok || !homeResponse.ok) {
   const homeHtml = await homeResponse.text();
   // Count only anchors in the actual HTML document, not template strings or
   // example markup embedded inside JavaScript. Google must receive real links.
+  // Count only anchors in the actual HTML document, not template strings or
+  // example markup embedded inside JavaScript. Google must receive real links.
   const documentHtml = homeHtml
-    .replace(/<script\\b[^>]*>[\\s\\S]*?<\\/script>/gi, "")
-    .replace(/<style\\b[^>]*>[\\s\\S]*?<\\/style>/gi, "");
+    .replace(/<script\b[^>]*>[\s\S]*?<\/script>/gi, "")
+    .replace(/<style\b[^>]*>[\s\S]*?<\/style>/gi, "");
   const homepageLinks = new Set(
-    [...documentHtml.matchAll(/<a\\b[^>]*href=["']([^"'#]+)["'][^>]*>/gi)]
+    [...documentHtml.matchAll(/<a\b[^>]*href=["']([^"'#]+)["'][^>]*>/gi)]
       .map(m => { try { return new URL(m[1], BASE).href; } catch { return ""; } })
   );
   const urls = [...sitemap.matchAll(/<loc>\s*([\s\S]*?)\s*<\/loc>/gi)]
