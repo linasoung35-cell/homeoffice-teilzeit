@@ -25,7 +25,7 @@ Vergütung
 603 € monatliche Festvergütung plus 10 % Provision für jeden erfolgreich vermittelten Verkauf.
 
 Hinweis
-Die konkrete selbstständige Zusammenarbeit wird vertraglich geregelt.`;
+Die Beschäftigung erfolgt auf Minijob-Basis mit 603 € monatlicher Festvergütung plus 10 % Provision pro erfolgreich abgeschlossenem Verkauf.`;
 
 function normalizePay(value) {
   return String(value ?? '')
@@ -73,7 +73,7 @@ export async function onRequestGet({env}) {
       description,
       datePosted:'2026-12-03',
       dateModified:String(job.updated_at || '').slice(0,10) || '2026-12-03',
-      employmentType:'CONTRACTOR',
+      employmentType:'PART_TIME',
       hiringOrganization:{'@type':'Organization',name:'Homeoffice-Teilzeit',sameAs:'https://homeoffice-teilzeit.pages.dev/'},
       jobLocationType:'TELECOMMUTE',
       applicantLocationRequirements:{'@type':'Country',name:'Germany'},
@@ -95,7 +95,7 @@ h1{line-height:1.25} .meta{color:#555} .job-description{white-space:pre-wrap;ove
 </style></head>
 <body><main>
 <p><a href="/">← Zur Startseite</a></p>
-<p class="meta">${esc(job.category)} · 100 % Homeoffice · ${esc(job.location)} · Selbstständige Tätigkeit auf Honorarbasis</p>
+<p class="meta">${esc(job.category)} · 100 % Homeoffice · ${esc(job.location)} · Minijob-Basis</p>
 <h1>${esc(job.title)}</h1>
 <p class="meta">Zuletzt aktualisiert am ${esc(new Date(String(job.updated_at || '2026-12-03').replace(' ','T')+'Z').toLocaleDateString('de-DE'))}</p>
 <div class="job-description">${esc(description)}</div>
