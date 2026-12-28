@@ -120,7 +120,7 @@ Vergütung
     );
 
     const datePosted = Number.isNaN(parsedDate.getTime())
-      ? new Date().toISOString().slice(0, 10)
+      ? null
       : parsedDate.toISOString().slice(0, 10);
 
     // Homeoffice auch in Titel und Beschreibung erkennen
@@ -138,7 +138,7 @@ Vergütung
       '@type': 'JobPosting',
       title,
       description,
-      datePosted,
+      ...(datePosted ? { datePosted } : {}),
       ...(dateModified ? { dateModified } : {}),
       employmentType: /freie Mitarbeit|freiberuf|selbstständig|selbststaendig|honorar/i.test([title, description].join(' ')) ? 'CONTRACTOR' : 'PART_TIME',
       hiringOrganization: {
