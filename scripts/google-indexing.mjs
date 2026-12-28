@@ -131,17 +131,12 @@ for (const [url, current] of active) {
   }
 }
 
+// A missing sitemap entry can be a temporary publishing/API issue, not a deletion.
+// Preserve all prior state and never send URL_DELETED automatically.
 for (const old of Object.values(previous)) {
-  if (old?.active && old.url && !active.has(old.url)) {
-    if (await notify(old.url, "URL_DELETED")) {
-      next[old.url] = { ...old, active: false };
-      deleted++;
-    } else {
-      failed++;
-      next[old.url] = old;
-    }
-  } else if (old?.url && !next[old.url] && !active.has(old.url) && !old.active) {
+  if (old?.url && !active.has(old.url) && !next[old.url]) {
     next[old.url] = old;
+    if (old.active) console.warn(`Preserving prior active URL without URL_DELETED: ${old.url}`);
   }
 }
 
