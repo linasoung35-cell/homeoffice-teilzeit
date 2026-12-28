@@ -6,6 +6,7 @@ import { GoogleAuth } from "google-auth-library";
 const BASE = "https://homeoffice-teilzeit.pages.dev";
 const SITEMAP_URL = `${BASE}/sitemap.xml`;
 const STATE_PATH = "indexing-state.json";
+const RETRY_INTERVAL_MS = 24 * 60 * 60 * 1000;
 const auth = new GoogleAuth({
   scopes: ["https://www.googleapis.com/auth/cloud-platform", "https://www.googleapis.com/auth/indexing"]
 });
@@ -79,6 +80,7 @@ if (forceSubmit) console.log("One-time forced refresh enabled: notifying Google 
 const next = {};
 const active = new Map();
 let pagesChecked = 0, postingsFound = 0, updated = 0, unchanged = 0, deleted = 0, failed = 0, skipped = 0;
+const now = Date.now();
 
 for (const sitemapUrl of sitemapUrls) {
   try {
@@ -112,13 +114,16 @@ for (const sitemapUrl of sitemapUrls) {
 
 for (const [url, current] of active) {
   const old = previous[url] || Object.values(previous).find(item => item?.url === url);
-  if (!forceSubmit && old?.active && old.fingerprint === current.fingerprint) {
-    next[url] = current;
+  const lastNotifiedAt = old?.lastNotifiedAt ? Date.parse(old.lastNotifiedAt) : 0;
+  const retryDue = !Number.isFinite(lastNotifiedAt) || !lastNotifiedAt || now - lastNotifiedAt >= RETRY_INTERVAL_MS;
+  const unchangedContent = old?.active && old.fingerprint === current.fingerprint;
+  if (!forceSubmit && unchangedContent && !retryDue) {
+    next[url] = { ...current, lastNotifiedAt: old.lastNotifiedAt };
     unchanged++;
     continue;
   }
   if (await notify(url, "URL_UPDATED")) {
-    next[url] = current;
+    next[url] = { ...current, lastNotifiedAt: new Date().toISOString() };
     updated++;
   } else {
     failed++;
