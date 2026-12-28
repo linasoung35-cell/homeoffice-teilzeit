@@ -19,38 +19,38 @@
   },
   "https://homeoffice-teilzeit.pages.dev/stellenangebot/10": {
     "url": "https://homeoffice-teilzeit.pages.dev/stellenangebot/10",
-    "fingerprint": "030978b4bedcaa97eff4fa8e7b7312f6aa2356cfe98b0b83a3b84b0136f8c2eb",
+    "fingerprint": "47293e21b0cbcf4f2d8f0c873c1df48dc3a502d61bdd985d384178c55b44b7d0",
     "active": true,
-    "lastNotifiedAt": "2026-12-28T17:22:07.951Z"
+    "lastNotifiedAt": "2026-12-28T17:47:54.056Z"
   },
   "https://homeoffice-teilzeit.pages.dev/stellenangebot/9": {
     "url": "https://homeoffice-teilzeit.pages.dev/stellenangebot/9",
-    "fingerprint": "09ea7cee00141e33e71baf4cf222587e543c8ee0a63c1dfc802b09788a559bc5",
+    "fingerprint": "b673ed03a510adc3cba6c87f3e84d051c2b68bc0f0f8122e54b984188bf934d1",
     "active": true,
-    "lastNotifiedAt": "2026-12-28T17:22:08.064Z"
+    "lastNotifiedAt": "2026-12-28T17:47:54.154Z"
   },
   "https://homeoffice-teilzeit.pages.dev/stellenangebot/8": {
     "url": "https://homeoffice-teilzeit.pages.dev/stellenangebot/8",
-    "fingerprint": "e30fe3d4dd0ff9e9898ede3881b11f945340a5c818aab443c08c39a1d6dd17eb",
+    "fingerprint": "f356b11d9bc3a3da00e8f3b29379988d55d987fdf204bedd2d56e8c420596610",
     "active": true,
-    "lastNotifiedAt": "2026-12-28T17:22:08.164Z"
+    "lastNotifiedAt": "2026-12-28T17:47:54.272Z"
   },
   "https://homeoffice-teilzeit.pages.dev/stellenangebot/7": {
     "url": "https://homeoffice-teilzeit.pages.dev/stellenangebot/7",
-    "fingerprint": "8b40068b8a4b8fd45059575510960db64f98f22d494625a425274b21fe213b45",
+    "fingerprint": "3586a796315e1937988653e6ef1de0e82dd7c94210de3be236c9de902347ef87",
     "active": true,
-    "lastNotifiedAt": "2026-12-28T17:22:08.242Z"
+    "lastNotifiedAt": "2026-12-28T17:47:54.395Z"
   },
   "https://homeoffice-teilzeit.pages.dev/stellenangebot/6": {
     "url": "https://homeoffice-teilzeit.pages.dev/stellenangebot/6",
-    "fingerprint": "496d63e747fd499a365e60dd05831193f00e7a99f08ab713698c0b106eb6ce9b",
+    "fingerprint": "c697c5cc2c6cc1d86c9c5c20ba5f67cf6dbf11a09acf6088ef0ce21af64cf6f6",
     "active": true,
-    "lastNotifiedAt": "2026-12-28T17:22:08.343Z"
+    "lastNotifiedAt": "2026-12-28T17:47:54.516Z"
   },
   "https://homeoffice-teilzeit.pages.dev/stellenangebot/2": {
     "url": "https://homeoffice-teilzeit.pages.dev/stellenangebot/2",
-    "fingerprint": "cbecc6fbdc32bb7f034517a78a5af4dc9cd1015e5354e9da4ce6561bae1aef2b",
+    "fingerprint": "3c0f9fc6eda5039ade97bb27476ed7e7ce5668ce1c03c65331c5aedb887cd185",
     "active": true,
-    "lastNotifiedAt": "2026-12-28T17:22:08.438Z"
+    "lastNotifiedAt": "2026-12-28T17:47:54.621Z"
   }
 }
