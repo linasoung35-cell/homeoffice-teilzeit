@@ -1,11 +1,11 @@
 function inferCategory(job) {
-  const text = [job?.category, job?.title, job?.description].filter(Boolean).join(' ');
-  const labels = [];
-  if (/minijob/i.test(text)) labels.push('Minijob');
-  if (/teilzeit/i.test(text)) labels.push('Teilzeit');
-  if (/vollzeit/i.test(text)) labels.push('Vollzeit');
-  if (/freie Mitarbeit|freiberuf|selbstständig|selbststaendig/i.test(text)) labels.push('Freie Mitarbeit');
-  return labels.length ? [...new Set(labels)].join(' / ') : 'Flexible Beschäftigung';
+  const title = [job?.category, job?.title].filter(Boolean).join(' ');
+  const text = [title, job?.description].filter(Boolean).join(' ');
+  if (/minijob/i.test(title) || /minijob/i.test(text)) return /teilzeit/i.test(title) ? 'Minijob / Teilzeit' : 'Minijob';
+  if (/freie Mitarbeit|freiberuf|selbstständig|selbststaendig/i.test(text)) return 'Freie Mitarbeit';
+  if (/vollzeit/i.test(title)) return 'Vollzeit';
+  if (/teilzeit/i.test(title) || /teilzeit/i.test(text)) return 'Teilzeit';
+  return 'Flexible Beschäftigung';
 }
 function esc(value) {
   return String(value ?? '').replace(/[&<>"']/g, char => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[char]));
