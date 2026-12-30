@@ -60,6 +60,7 @@ export async function onRequestGet({ request, env, waitUntil }) {
 
   const fixedUrls = [
     { loc: baseUrl + '/', lastmod: '' },
+    { loc: baseUrl + '/stellenangebote', lastmod: '' },
     { loc: baseUrl + '/stellenangebot/online-verkauf-kundenbetreuung', lastmod: fixedLastmods['online-verkauf-kundenbetreuung'] || '' },
     { loc: baseUrl + '/stellenangebot/online-angebotsbetreuung', lastmod: fixedLastmods['online-angebotsbetreuung'] || '' },
     { loc: baseUrl + '/stellenangebot/verkaufsbetreuung-flexibel', lastmod: fixedLastmods['verkaufsbetreuung-flexibel'] || '' }
