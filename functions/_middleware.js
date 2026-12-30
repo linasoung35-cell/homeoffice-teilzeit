@@ -1,3 +1,12 @@
+function inferCategory(job) {
+  const text = [job?.category, job?.title, job?.description].filter(Boolean).join(' ');
+  const labels = [];
+  if (/minijob/i.test(text)) labels.push('Minijob');
+  if (/teilzeit/i.test(text)) labels.push('Teilzeit');
+  if (/vollzeit/i.test(text)) labels.push('Vollzeit');
+  if (/freie Mitarbeit|freiberuf|selbstständig|selbststaendig/i.test(text)) labels.push('Freie Mitarbeit');
+  return labels.length ? [...new Set(labels)].join(' / ') : 'Flexible Beschäftigung';
+}
 function esc(value) {
   return String(value ?? '').replace(/[&<>"']/g, char => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[char]));
 }
@@ -35,7 +44,7 @@ export async function onRequest(context) {
     try {
       const { results = [] } = await context.env.DB.prepare("SELECT id, title, category, location FROM listings WHERE status = 'approved' ORDER BY created_at DESC LIMIT 100").all();
       for (const job of results) {
-        items.push('<li><a href="/stellenangebot/' + encodeURIComponent(job.id) + '">' + esc(job.title) + '</a> – ' + esc(job.category) + ' · ' + esc(job.location) + '</li>');
+        items.push('<li><a href="/stellenangebot/' + encodeURIComponent(job.id) + '">' + esc(job.title) + '</a> – ' + esc(job.category || inferCategory(job)) + ' · ' + esc(job.location) + '</li>');
       }
     } catch (error) {
       // Static listings remain available if the database is temporarily unavailable.
