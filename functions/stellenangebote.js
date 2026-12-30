@@ -6,6 +6,16 @@ function esc(value) {
   }[c]));
 }
 
+function inferCategory(job) {
+  const text = [job?.category, job?.title, job?.description].filter(Boolean).join(' ');
+  const labels = [];
+  if (/minijob/i.test(text)) labels.push('Minijob');
+  if (/teilzeit/i.test(text)) labels.push('Teilzeit');
+  if (/vollzeit/i.test(text)) labels.push('Vollzeit');
+  if (/freie Mitarbeit|freiberuf|selbstständig|selbststaendig/i.test(text)) labels.push('Freie Mitarbeit');
+  return labels.length ? [...new Set(labels)].join(' / ') : 'Flexible Beschäftigung';
+}
+
 function excerpt(value, max = 260) {
   const clean = String(value ?? '').replace(/\s+/g, ' ').trim();
   return clean.length > max ? clean.slice(0, max).replace(/\s+\S*$/, '') + ' …' : clean;
@@ -47,7 +57,7 @@ export async function onRequestGet({ env }) {
         .map(job => ({
           url: '/stellenangebot/' + Number(job.id),
           title: job.title || 'Freigegebenes Stellenangebot',
-          category: job.category || 'Stellenangebot',
+          category: job.category || inferCategory(job),
           location: job.location || 'Deutschlandweit',
           description: job.description || ''
         }));
