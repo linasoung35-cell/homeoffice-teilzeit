@@ -149,7 +149,7 @@ Vergütung
         if (/minijob|teilzeit|part[ -]?time/i.test(employmentText)) return 'PART_TIME';
         return 'OTHER';
       })(),
-      ...(/603\\s*€\\s*(?:monatliche|monatlich)/i.test([title, description].join(' ')) ? {
+      ...(/603\s*€\s*(?:monatliche|monatlich)/i.test([title, description].join(' ')) ? {
         baseSalary: {
           '@type': 'MonetaryAmount',
           currency: 'EUR',
