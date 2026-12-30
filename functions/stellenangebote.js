@@ -57,7 +57,7 @@ export async function onRequestGet({ env }) {
         .map(job => ({
           url: '/stellenangebot/' + Number(job.id),
           title: job.title || 'Freigegebenes Stellenangebot',
-          category: job.category || inferCategory(job),
+          category: job.category && !/^(stellenangebot|job)$/i.test(String(job.category).trim()) ? job.category : inferCategory(job),
           location: job.location || 'Deutschlandweit',
           description: job.description || ''
         }));
