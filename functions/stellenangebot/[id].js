@@ -141,6 +141,11 @@ Vergütung
       ...(datePosted ? { datePosted } : {}),
       ...(dateModified ? { dateModified } : {}),
       employmentType: /freie Mitarbeit|freiberuf|selbstständig|selbststaendig|honorar/i.test([title, description].join(' ')) ? 'CONTRACTOR' : 'PART_TIME',
+      baseSalary: {
+        '@type': 'MonetaryAmount',
+        currency: 'EUR',
+        value: { '@type': 'QuantitativeValue', value: 603, unitText: 'MONTH' }
+      },
       hiringOrganization: {
         '@type': 'Organization',
         name: 'Homeoffice-Teilzeit',
