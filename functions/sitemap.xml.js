@@ -37,26 +37,32 @@ export async function onRequestGet({ request, env, waitUntil }) {
     }
   }
 
-  let mainListingLastmod = '';
+  const fixedLastmods = {};
   if (env.DB) {
     try {
-      const fixed = await env.DB.prepare(
-        "SELECT updated_at FROM fixed_job_pages WHERE slug = ?"
-      ).bind('online-verkauf-kundenbetreuung').first();
-      const rawDate = String(fixed?.updated_at || '').slice(0, 10);
-      if (/^\d{4}-\d{2}-\d{2}$/.test(rawDate)) {
-        mainListingLastmod = '<lastmod>' + rawDate + '</lastmod>';
+      const { results: fixedListings = [] } = await env.DB.prepare(
+        "SELECT slug, updated_at FROM fixed_job_pages WHERE slug IN (?, ?, ?)"
+      ).bind(
+        'online-verkauf-kundenbetreuung',
+        'online-angebotsbetreuung',
+        'verkaufsbetreuung-flexibel'
+      ).all();
+      for (const listing of fixedListings) {
+        const rawDate = String(listing.updated_at || '').slice(0, 10);
+        if (/^\d{4}-\d{2}-\d{2}$/.test(rawDate)) {
+          fixedLastmods[listing.slug] = '<lastmod>' + rawDate + '</lastmod>';
+        }
       }
     } catch (error) {
-      // The fixed listing remains in the sitemap without lastmod if D1 is unavailable.
+      // Fixed listings remain in the sitemap without lastmod if D1 is unavailable.
     }
   }
 
   const fixedUrls = [
     { loc: baseUrl + '/', lastmod: '' },
-    { loc: baseUrl + '/stellenangebot/online-verkauf-kundenbetreuung', lastmod: mainListingLastmod },
-    { loc: baseUrl + '/stellenangebot/online-angebotsbetreuung', lastmod: '' },
-    { loc: baseUrl + '/stellenangebot/verkaufsbetreuung-flexibel', lastmod: '' }
+    { loc: baseUrl + '/stellenangebot/online-verkauf-kundenbetreuung', lastmod: fixedLastmods['online-verkauf-kundenbetreuung'] || '' },
+    { loc: baseUrl + '/stellenangebot/online-angebotsbetreuung', lastmod: fixedLastmods['online-angebotsbetreuung'] || '' },
+    { loc: baseUrl + '/stellenangebot/verkaufsbetreuung-flexibel', lastmod: fixedLastmods['verkaufsbetreuung-flexibel'] || '' }
   ];
   const entries = fixedUrls.map(item => '<url><loc>' + item.loc + '</loc>' + item.lastmod + '</url>');
 
