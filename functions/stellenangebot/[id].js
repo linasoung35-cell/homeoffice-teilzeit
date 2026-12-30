@@ -140,12 +140,22 @@ Vergütung
       description,
       ...(datePosted ? { datePosted } : {}),
       ...(dateModified ? { dateModified } : {}),
-      employmentType: /freie Mitarbeit|freiberuf|selbstständig|selbststaendig|honorar/i.test([title, description].join(' ')) ? 'CONTRACTOR' : 'PART_TIME',
-      baseSalary: {
-        '@type': 'MonetaryAmount',
-        currency: 'EUR',
-        value: { '@type': 'QuantitativeValue', value: 603, unitText: 'MONTH' }
-      },
+      employmentType: (() => {
+        const employmentText = [title, job.category, description].join(' ');
+        if (/freie Mitarbeit|freiberuf|selbstständig|selbststaendig|honorar|freelance/i.test(employmentText)) return 'CONTRACTOR';
+        if (/vollzeit|full[ -]?time/i.test(employmentText)) return 'FULL_TIME';
+        if (/praktikum|internship|ausbildung/i.test(employmentText)) return 'INTERN';
+        if (/befristet|temporary/i.test(employmentText)) return 'TEMPORARY';
+        if (/minijob|teilzeit|part[ -]?time/i.test(employmentText)) return 'PART_TIME';
+        return 'OTHER';
+      })(),
+      ...(/603\\s*€\\s*(?:monatliche|monatlich)/i.test([title, description].join(' ')) ? {
+        baseSalary: {
+          '@type': 'MonetaryAmount',
+          currency: 'EUR',
+          value: { '@type': 'QuantitativeValue', value: 603, unitText: 'MONTH' }
+        }
+      } : {}),
       hiringOrganization: {
         '@type': 'Organization',
         name: 'Homeoffice-Teilzeit',
