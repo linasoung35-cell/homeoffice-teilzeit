@@ -74,6 +74,7 @@ export async function onRequestGet({env}) {
       datePosted:'2026-12-03',
       dateModified:String(job.updated_at || '').slice(0,10) || '2026-12-03',
       employmentType:'PART_TIME',
+      baseSalary:{'@type':'MonetaryAmount',currency:'EUR',value:{'@type':'QuantitativeValue',value:603,unitText:'MONTH'} },
       hiringOrganization:{'@type':'Organization',name:'Homeoffice-Teilzeit',sameAs:'https://homeoffice-teilzeit.pages.dev/'},
       jobLocationType:'TELECOMMUTE',
       applicantLocationRequirements:{'@type':'Country',name:'Germany'},
