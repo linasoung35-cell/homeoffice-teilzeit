@@ -23,14 +23,14 @@ export async function onRequestGet({ env }) {
     {
       url: '/stellenangebot/online-angebotsbetreuung',
       title: 'Mitarbeiter/in (m/w/d) für Online-Angebotsbetreuung',
-      category: 'Minijob',
+      category: 'Flexible Teilzeittätigkeit',
       location: 'Deutschlandweit · 100 % Homeoffice',
       description: 'Online-Angebote betreuen, schriftliche Kundenanfragen beantworten und Interessenten bei Produktfragen unterstützen.'
     },
     {
       url: '/stellenangebot/verkaufsbetreuung-flexibel',
       title: 'Mitarbeiter/in (m/w/d) für Verkaufsbetreuung',
-      category: 'Minijob',
+      category: 'Flexible Teilzeittätigkeit',
       location: 'Deutschlandweit · 100 % Homeoffice',
       description: 'Kaufinteressenten schriftlich begleiten, Produktfragen beantworten und vorhandene Online-Angebote pflegen.'
     }
