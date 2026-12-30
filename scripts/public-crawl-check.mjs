@@ -145,7 +145,8 @@ if (!robotsResponse.ok || !sitemapResponse.ok || !homeResponse.ok) {
         linkedFromHomepage: linked
       };
       console.log("CRAWL_RESULT " + JSON.stringify(row));
-      if (!response.ok || noindex || !allowed || (url !== BASE + "/" && !posting)) failed++;
+      const isJobDetailPage = url.startsWith(BASE + "/stellenangebot/");
+      if (!response.ok || noindex || !allowed || (isJobDetailPage && !posting)) failed++;
     } catch (error) {
       failed++;
       console.error(`CRAWL_ERROR ${url}: ${error.message}`);
