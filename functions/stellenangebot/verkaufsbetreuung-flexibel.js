@@ -32,6 +32,7 @@ function normalizePay(value) {
   return String(value ?? '')
     .replace(/1[.,]?500\s*€/gi, '633 €')
     .replace(/1500\s*€/gi, '633 €')
+    .replace(/603\s*€/gi, '633 €')
     .replace(/monatliches Pauschalhonorar/gi, 'monatliche Festvergütung')
     .replace(/Das Pauschalhonorar und die Provision verstehen sich vor persönlichen Steuern und Abgaben\. ?/gi, '');
 }
