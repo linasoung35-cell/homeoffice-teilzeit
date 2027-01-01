@@ -19,8 +19,8 @@ function hideEmails(value) {
 
 function normalizePay(value) {
   return String(value ?? '')
-    .replace(/1[.,]?500\s*€/gi, '603 €')
-    .replace(/1500\s*€/gi, '603 €')
+    .replace(/1[.,]?500\s*€/gi, '633 €')
+    .replace(/1500\s*€/gi, '633 €')
     .replace(/monatliches Festgehalt/gi, 'monatliche feste Vergütung')
     .replace(/monatliches Honorar/gi, 'monatliche feste Vergütung');
 }
@@ -92,7 +92,7 @@ Die Tätigkeit findet vollständig im Homeoffice statt und kann deutschlandweit 
 Die Aufgabe eignet sich für Personen, die gerne schriftlich kommunizieren, Informationen zuverlässig weitergeben und selbstständig am Computer, Tablet oder Smartphone arbeiten.
 
 Vergütung
-603 € monatliche Festvergütung plus 10 % Verkaufsprovision.`,
+633 € monatliche Festvergütung plus 10 % Verkaufsprovision.`,
       8: `Für die digitale Auftragsbearbeitung werden eingehende Bestellinformationen und schriftliche Kundenanliegen übersichtlich vorbereitet. Du sichtest die übermittelten Angaben, prüfst sie auf erkennbare Vollständigkeit und hältst fehlende oder unklare Informationen fest. Bei Rückfragen oder besonderen Anliegen leitest du die Informationen an die zuständige Stelle weiter. Außerdem unterstützt du dabei, den schriftlichen Überblick über offene Vorgänge zu behalten.
 
 Die Arbeit erfolgt vollständig im Homeoffice und deutschlandweit mit flexibler Zeiteinteilung. Erforderliche Informationen und Vorlagen werden bereitgestellt. Es handelt sich um eine organisatorische und digitale Unterstützung: Lagerarbeit, Verpacken und Versand gehören nicht zu dieser Tätigkeit und werden vom Unternehmen übernommen.
@@ -100,7 +100,7 @@ Die Arbeit erfolgt vollständig im Homeoffice und deutschlandweit mit flexibler 
 Wichtig sind eine sorgfältige Arbeitsweise, ein guter schriftlicher Umgang mit Informationen und Zuverlässigkeit bei der Bearbeitung übermittelter Angaben. Die Tätigkeit kann mit einem geeigneten Smartphone, Tablet oder Computer und Internetzugang ausgeführt werden.
 
 Vergütung
-603 € monatliche Festvergütung plus 10 % Provision.`,
+633 € monatliche Festvergütung plus 10 % Provision.`,
       9: `Bei dieser Tätigkeit unterstützt du die Vorbereitung und Pflege von Online-Angeboten durch strukturierte Produktrecherche. Du sammelst öffentlich zugängliche Informationen zu Produkten, vergleichst die angegebenen Eigenschaften und hältst wichtige Angebotsdetails übersichtlich fest. Dazu gehört, Informationen aus unterschiedlichen Produktdarstellungen zusammenzutragen, Unterschiede nachvollziehbar zu dokumentieren und die Ergebnisse anhand der bereitgestellten Vorlagen aufzubereiten.
 
 Die Tätigkeit erfolgt vollständig im Homeoffice und kann deutschlandweit mit flexibler Zeiteinteilung ausgeübt werden. Benötigte Informationen, Vorgaben und Vorlagen werden bereitgestellt. Im Mittelpunkt steht die sorgfältige digitale Recherche und Dokumentation; ein telefonischer Vertrieb oder eine Kaltakquise sind nicht Bestandteil der Aufgabe.
@@ -108,7 +108,7 @@ Die Tätigkeit erfolgt vollständig im Homeoffice und kann deutschlandweit mit f
 Geeignet ist die Tätigkeit für Personen, die aufmerksam recherchieren, Angaben vergleichen und Informationen verständlich sowie ordentlich festhalten können. Gearbeitet werden kann mit einem Smartphone, Tablet oder Computer und Internetzugang.
 
 Vergütung
-603 € monatliche Festvergütung plus 10 % Provision.`
+633 € monatliche Festvergütung plus 10 % Provision.`
     })[id] || job.description || '';
     const description = dedupeParagraphs(normalizePay(hideEmails(expandedDescription)));
     const pageUrl =
@@ -154,7 +154,7 @@ Vergütung
         baseSalary: {
           '@type': 'MonetaryAmount',
           currency: 'EUR',
-          value: { '@type': 'QuantitativeValue', value: 603, unitText: 'MONTH' }
+          value: { '@type': 'QuantitativeValue', value: 633, unitText: 'MONTH' }
         }
       } : {}),
       hiringOrganization: {
