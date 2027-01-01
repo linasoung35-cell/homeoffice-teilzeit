@@ -22,15 +22,15 @@ Das bieten wir
 - Versand, Lagerhaltung und Logistik übernehmen wir
 
 Vergütung
-603 € monatliche Festvergütung plus 10 % Provision für jeden erfolgreich vermittelten Verkauf.
+633 € monatliche Festvergütung plus 10 % Provision für jeden erfolgreich vermittelten Verkauf.
 
 Hinweis
-Die Beschäftigung erfolgt auf Minijob-Basis mit 603 € monatlicher Festvergütung plus 10 % Provision pro erfolgreich abgeschlossenem Verkauf.`;
+Die Beschäftigung erfolgt auf Minijob-Basis mit 633 € monatlicher Festvergütung plus 10 % Provision pro erfolgreich abgeschlossenem Verkauf.`;
 
 function normalizePay(value) {
   return String(value ?? '')
-    .replace(/1[.,]?500\s*€/gi, '603 €')
-    .replace(/1500\s*€/gi, '603 €')
+    .replace(/1[.,]?500\s*€/gi, '633 €')
+    .replace(/1500\s*€/gi, '633 €')
     .replace(/monatliches Pauschalhonorar/gi, 'monatliche Festvergütung')
     .replace(/Das Pauschalhonorar und die Provision verstehen sich vor persönlichen Steuern und Abgaben\. ?/gi, '');
 }
@@ -74,7 +74,7 @@ export async function onRequestGet({env}) {
       datePosted:'2026-12-03',
       dateModified:String(job.updated_at || '').slice(0,10) || '2026-12-03',
       employmentType:'PART_TIME',
-      baseSalary:{'@type':'MonetaryAmount',currency:'EUR',value:{'@type':'QuantitativeValue',value:603,unitText:'MONTH'} },
+      baseSalary:{'@type':'MonetaryAmount',currency:'EUR',value:{'@type':'QuantitativeValue',value:633,unitText:'MONTH'} },
       hiringOrganization:{'@type':'Organization',name:'Homeoffice-Teilzeit',sameAs:'https://homeoffice-teilzeit.pages.dev/'},
       jobLocationType:'TELECOMMUTE',
       applicantLocationRequirements:{'@type':'Country',name:'Germany'},
