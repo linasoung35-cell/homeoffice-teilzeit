@@ -1,79 +1,29 @@
-name: Sync Homeoffice-Teilzeit jobs with Google
+name: Homeoffice-Teilzeit sitemap and page check
 
 on:
   push:
-    branches:
-      - main
+    branches: [main]
     paths:
-      - "scripts/google-indexing.mjs"
-      - "scripts/google-inspection.mjs"
       - "scripts/public-crawl-check.mjs"
       - ".github/workflows/google-indexing.yml"
       - "functions/**"
       - "index.html"
       - "robots.txt"
-      - "_routes.json"
       - "sitemap.xml"
-      - "force-indexing-once.txt"
   schedule:
     - cron: "17 * * * *"
   workflow_dispatch:
 
 permissions:
-  contents: write
-  id-token: write
-
-concurrency:
-  group: homeoffice-google-indexing
-  cancel-in-progress: false
+  contents: read
 
 jobs:
-  sync:
+  check:
     runs-on: ubuntu-latest
     steps:
-      - name: Check out repository
-        uses: actions/checkout@v4
-
-      - name: Set up Node.js
-        uses: actions/setup-node@v4
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
         with:
           node-version: "24"
-
-      - name: Authenticate with Google using GitHub OIDC
-        uses: google-github-actions/auth@v2
-        with:
-          workload_identity_provider: projects/809458929333/locations/global/workloadIdentityPools/github-actions/providers/github
-          service_account: jobkompass-indexing@jobkompass-deutschland.iam.gserviceaccount.com
-          access_token_scopes: https://www.googleapis.com/auth/cloud-platform,https://www.googleapis.com/auth/indexing,https://www.googleapis.com/auth/webmasters
-
-      - name: Install Google authentication library
-        run: npm install --no-save google-auth-library
-
-      - name: Check live sitemap and notify Google about canonical JobPosting URLs
-        run: node scripts/google-indexing.mjs
-
-      - name: Check public crawlability without Search Console access
+      - name: Check public sitemap, robots rules and published job pages
         run: node scripts/public-crawl-check.mjs
-
-      - name: Inspect Homeoffice-Teilzeit URLs in Google Search Console
-        env:
-          SUBMIT_SITEMAP: ${{ (github.event_name == 'push' || github.event_name == 'workflow_dispatch') && 'true' || 'false' }}
-        run: node scripts/google-inspection.mjs
-
-      - name: Remove one-time force flag
-        if: always()
-        run: rm -f force-indexing-once.txt
-
-      - name: Save indexing state
-        run: |
-          if ! git diff --quiet; then
-            git config user.name "github-actions[bot]"
-            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-            git add -A -- indexing-state.json
-            if git ls-files --error-unmatch force-indexing-once.txt >/dev/null 2>&1; then
-              git add -u -- force-indexing-once.txt
-            fi
-            git commit -m "Sync Homeoffice job indexing state"
-            git pull --rebase -X theirs origin main
-            git push
-          fi
