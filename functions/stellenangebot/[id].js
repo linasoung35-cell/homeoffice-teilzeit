@@ -80,7 +80,8 @@ export async function onRequestGet({ env, params }) {
       6: 'Kundenservice im Homeoffice',
       7: 'Online-Verkauf und Kundenbetreuung',
       8: 'Digitale Auftragsbearbeitung im Homeoffice',
-      9: 'Produktrecherche und Angebotsvergleich'
+      9: 'Produktrecherche und Angebotsvergleich',
+      10: 'Kundenbetreuung im Homeoffice'
     })[id] || title;
     const location = String(job.location || '');
     const expandedDescription = ({
